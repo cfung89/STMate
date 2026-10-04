@@ -1,0 +1,31 @@
+Feature: Query status of metro lines
+
+  As a STMate user
+  I would like to receive the status of a metro line
+  So that I can plan my transit route
+
+  Background:
+    Given the current metro lines and statuses are as the following
+      | line   | status | cause | effect | start | end   |
+      | green  | Normal | null  | null   | 10000 | null  |
+      | yellow | Delay  | idk   | idk    | 14220 | 23422 |
+      | orange | Normal | null  | null   | 10010 | null  |
+      | blue   | Delay  | idk   | idk    | 12422 | 12553 |
+
+  Scenario: Authorized user queries status of metro line with normal status (Normal Flow)
+    Given user "John" is logged in to STMate
+    When user "John" requests the status for the line "green"
+    Then the status "Normal" is returned
+
+  Scenario: Authorized user queries status of metro line that is delayed (Normal Flow)
+    Given user "John" is logged in to STMate
+    When user "John" requests the status for the line "yellow"
+    Then the following details are returned
+      | status | cause | effect | start | end   |
+      | Delay  | idk   | idk    | 14220 | 23422 |
+
+  Scenario: Unauthorized user queries status of metro line with normal status (Error Flow)
+
+  Scenario: Unauthorized user queries status of metro line that is delayed (Error Flow)
+
+  # maybe also make scenario for querying all metro lines at once?
