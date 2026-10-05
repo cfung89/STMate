@@ -4,24 +4,51 @@ As an STMate user with accessibility needs,
 I would like to view the accessibility information of a metro station 
 So that I can know in advance whether the station is suitable for people with special needs and plan my trip accordingly.
 
-Scenario: User Requests Accessibility Information for a Station With Elevator Access (Normal Flow)
+Scenario: User Requests Accessibility Information for a Station With Elevator and Escalator Access In Both Directions (Normal Flow)
 
 Given the user is on the main page of STMate website 
-When the user clicks on station "McGill" from the dropdown
-Then the following message is displayed: 
-"This station has elevator access"
+When the user clicks on station "Berri-Uqam" from the dropdown
+Then the following message is displayed: "This station has elevator and escalator going up and down access"
 
-Scenario: User Requests Accessibility Information for a Station With No Elevator Access (Alternate Flow)
+
+Scenario: User Requests Accessibility Information for a Station With Elevator Access Only (Alternate Flow)
 
 Given the user is on the main page of STMate website 
-When the user clicks on station "Beaubien" from the dropdown
-Then the following message is displayed: 
-"This station has no elevator access"
+When the user clicks on station "Jolicoeur" from the dropdown
+Then the following message is displayed: "This station has elevator access only"
+
+
+Scenario: User Requests Accessibility Information for a Station With Elevator and Escalator Access Going Up (Alternate Flow)
+
+Given the user is on the main page of STMate website 
+When the user clicks on station "Pie-IX" from the dropdown
+Then the following message is displayed: "This station has elevator and escalator going up access"
+
+
+Scenario: User Requests Accessibility Information for a Station With No Elevator and Escalator Access In Both Directions (Alternate Flow)
+
+Given the user is on the main page of STMate website 
+When the user clicks on station "Peel" from the dropdown
+Then the following message is displayed: "This station has escalator access going up and down and no elevator"
+
+
+Scenario: User Requests Accessibility Information for a Station With No Elevator and Escalator Access Going Up (Alternate Flow)
+
+Given the user is on the main page of STMate website 
+When the user clicks on station "Saint-Laurent" from the dropdown
+Then the following message is displayed: "This station has escalator access going up and no elevator"
+
+
+Scenario: User Requests Accessibility Information for a Station With No Elevator Access and No Escalator Access (Alternate Flow)
+
+Given the user is on the main page of STMate website 
+When the user clicks on station "Jean-Drapeau" from the dropdown
+Then the following message is displayed: "This station has no elevator and no escalator access"
+
 
 Scenario: User Requests Accessibility Information for a Station with Unavailable Data (Error Flow)
 
 Given the user is on the main page of STMate website 
 When the user clicks on station "Snowdon" from the dropdown
-Then the following message is displayed: 
-"An error has occured, unavailable to get accessibility information"
+Then the following message is displayed: "An error has occured, unavailable to get accessibility information for this station"
 
