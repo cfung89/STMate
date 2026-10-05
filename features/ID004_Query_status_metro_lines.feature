@@ -11,6 +11,16 @@ Feature: Query status of metro lines
       | yellow | Delay  | idk   | idk    | 14220 | 23422 |
       | orange | Normal | null  | null   | 10010 | null  |
       | blue   | Delay  | idk   | idk    | 12422 | 12553 |
+  
+  Scenario: Authorized user queries status of all metro lines (Normal Flow)
+    Given user "John" is logged in to STMate
+    When user "John" requests the status for all lines
+    Then the following details are returned
+      | line   | status | cause | effect | start | end   |
+      | green  | Normal | null  | null   | 10000 | null  |
+      | yellow | Delay  | idk   | idk    | 14220 | 23422 |
+      | orange | Normal | null  | null   | 10010 | null  |
+      | blue   | Delay  | idk   | idk    | 12422 | 12553 |
 
   Scenario: Authorized user queries status of metro line with normal status (Normal Flow)
     Given user "John" is logged in to STMate
@@ -24,8 +34,17 @@ Feature: Query status of metro lines
       | status | cause | effect | start | end   |
       | Delay  | idk   | idk    | 14220 | 23422 |
 
+  Scenario: Unauthorized user queries status of all metro lines (Error Flow)
+    Given user is not logged in to STMate
+    When user requests the status for all lines
+    Then the error "Unauthorized request for unauthenticated user." shall be raised
+
   Scenario: Unauthorized user queries status of metro line with normal status (Error Flow)
+    Given user is not logged in to STMate
+    When user requests the status for the line "orange"
+    Then the error "Unauthorized request for unauthenticated user." shall be raised
 
   Scenario: Unauthorized user queries status of metro line that is delayed (Error Flow)
-
-  # maybe also make scenario for querying all metro lines at once?
+    Given user is not logged in to STMate
+    When user requests the status for the line "blue"
+    Then the error "Unauthorized request for unauthenticated user." shall be raised
