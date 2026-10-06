@@ -2,13 +2,13 @@
 Feature: Query accessibility information per metro station
   As an STMate user with accessibility needs,
   I would like to view the accessibility information of a metro station 
-  So that I can know in advance whether the station is suitable for people with special needs and plan my trip accordingly
+  So that I can know in advance whether the station is suitable for people with accessibility needs and plan my trip accordingly
 
-  Scenario: User rquests accessibility information for a station with elevator access and escalator access going up and down (Normal Flow)
+  Scenario: User requests accessibility information for a station with elevator access and escalator access going up and down (Normal Flow)
     Given user "John" is logged in to STMate
-    And station "Berri-Uqam" has elevator access
-    And station "Berri-Uqam" has escalator access going up and down
-    When the user requests the accessibility information of the station "Berri-Uqam" 
+    And station "Berri-UQAM" has elevator access
+    And station "Berri-UQAM" has escalator access going up and down
+    When the user requests the accessibility information of the station "Berri-UQAM" 
     Then the system succeeds with message "This station has elevator access and escalator access going up and down."
 
   Scenario: User requests accessibility information for a station with elevator access only (Alternate Flow)
@@ -54,7 +54,7 @@ Feature: Query accessibility information per metro station
 
   Scenario: Unauthorized user requests accessibility information for a station (Error Flow)
     Given user is not logged in to STMate
-    When user requests the accessibility information of the station "Berri-Uqam"
+    When user requests the accessibility information of the station "Berri-UQAM"
     Then the error "Unauthorized request for unauthenticated user." shall be raised
 
   Scenario: User requests accessibility information for an unknown station (Error Flow)
