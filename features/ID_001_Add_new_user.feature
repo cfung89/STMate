@@ -17,7 +17,7 @@ Feature: Add new user to STMate system
   Scenario Outline: New user with duplicate name registers as user (Normal Flow)
     Given a new user
     And the following registered users exist in the STMate system:
-      | username | email                 | password           |
+      | user_name | email                 | password           |
       | "Kagura" | "sakagin@gintama.edo" | "iLuvDesserts1010" |
     When the user attempts to register with name <user_name> and email <user_email> and password <user_password>
     Then the system succeeds with message <message>
@@ -30,7 +30,7 @@ Feature: Add new user to STMate system
   Scenario Outline: New user with duplicate email attempts to register as user (Error Flow)
     Given a new user
     And the following registered users exist in the STMate system:
-      | username         | email                    | password           |
+      | user_name         | email                    | password           |
       | "Gintoki Sakata" | "otsufanboy@gintama.edo" | "iLuvDesserts1010" |
     When the user attempts to register with name <user_name> and email <user_email> and password <user_password>
     Then the error <error> shall be raised
@@ -38,11 +38,11 @@ Feature: Add new user to STMate system
 
     Examples:
       | user_name           | user_email               | user_password  | error                                                                   |
-      | "Shinpachi Shimura" | "otsufanboy@gintama.edo" | "iLuvOtsu0812" | "Error: user with this email already exist. Please change your email."  |
+      | "Shinpachi Shimura" | "otsufanboy@gintama.edo" | "iLuvOtsu0812" | "Error: user with this email already exists. Please change your email."  |
 
   Scenario Outline: New user with invalid email attempts to register as user (Error Flow)
     Given a new user
-    When the new user attempts to register with name <user_name> and email <user_email> and password <user_password>
+    When the user attempts to register with name <user_name> and email <user_email> and password <user_password>
     Then the error <error> shall be raised
     And the user account is not created
 
@@ -55,7 +55,7 @@ Feature: Add new user to STMate system
 
   Scenario Outline: New user with invalid password attempts to register as user (Error Flow)
     Given a new user
-    When the new user attempts to register with name <user_name> and email <user_email> and password <user_password>
+    When the user attempts to register with name <user_name> and email <user_email> and password <user_password>
     Then the error <error> shall be raised
     And the user account is not created
 
