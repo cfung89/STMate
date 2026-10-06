@@ -246,7 +246,7 @@ Feature: Query next train arrival time per station
       | destination   | arrival_at       |
       | <destination> | 2026-10-05 10:05 |
     When user "John" requests scheduled arrivals for station "<station>" on line "<line>"
-    Then the request is rejected with message "Then the request is rejected with message "Unauthorized request for unauthenticated user."
+    Then the request is rejected with message "Unauthorized request for unauthenticated user."
     And no scheduled arrivals are returned
     And no arrival table is displayed
 
