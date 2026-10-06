@@ -1,3 +1,4 @@
+@ID002 @SprintA
 Feature: Query status of metro lines
 
   As a STMate user

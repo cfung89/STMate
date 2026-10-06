@@ -1,3 +1,4 @@
+@ID002 @SprintA
 Feature: User login
 
 As a registered STMate user,
@@ -29,7 +30,7 @@ Scenario Outline: New user successfully logs in with an email address (Alternate
     And "<user_password>" matches the password for "<email>"
     Then success message "<message>" is displayed
         Examples:
-            |email          |user_password      |message         |
+            |email          |user_password      |message              |
             |haze@osic.net  |iLoveRem123        |User is now logged in|
             |lash@lash.com  |iHateBebop123      |User is now logged in|
 
@@ -56,7 +57,7 @@ Scenario Outline: New user attempts to log in with an incorrect password (Error 
     Then the error message "<message>" is displayed
     And the user remains logged out
         Examples:
-            |identifier_type|identifier    |user_password|message                                    |
+            |identifier_type|identifier    |user_password|message                                     |
             |username       |Haze          |wrongPass123 |The account username or password is invalid.|
             |email address  |lash@lash.com |wrongPass123 |The account email or password is invalid.   |
 

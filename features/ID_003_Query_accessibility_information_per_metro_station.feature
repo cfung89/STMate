@@ -1,4 +1,5 @@
-Feature: Query Accessibility Information of a Station
+@ID002 @SprintA
+Feature: Query accessibility information of a Metro station
 
 As an STMate user with accessibility needs, 
 I would like to view the accessibility information of a metro station 

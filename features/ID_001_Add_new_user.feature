@@ -1,3 +1,4 @@
+@ID002 @SprintA
 Feature: Add new user to STMate system
 
   As a new STMate user,
