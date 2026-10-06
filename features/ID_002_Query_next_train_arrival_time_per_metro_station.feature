@@ -1,6 +1,6 @@
 @ID002 @SprintA
-Feature: Query next train arrival time per Metro station
-  As a STMate user
+Feature: Query next train arrival time per metro station
+  As an STMate user
   I would like to query the next three scheduled train arrivals in each direction for a station and line
   So that I can plan when to reach the station and which direction to travel.
 
