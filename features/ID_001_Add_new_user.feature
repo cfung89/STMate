@@ -38,7 +38,7 @@ Feature: Add new user to STMate system
 
     Examples:
       | user_name           | user_email               | user_password  | error                                                                   |
-      | "Shinpachi Shimura" | "otsufanboy@gintama.edo" | "iLuvOtsu0812" | "Error: user with this email already exists. Please change your email."  |
+      | "Shinpachi Shimura" | "otsufanboy@gintama.edo" | "iLuvOtsu0812" | "Error: user with this email already exists. Please change your email." |
 
   Scenario Outline: New user with invalid email attempts to register as user (Error Flow)
     Given a new user
