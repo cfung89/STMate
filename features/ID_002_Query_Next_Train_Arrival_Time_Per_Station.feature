@@ -1,6 +1,8 @@
 @ID002 @SprintA
 Feature: Query next train arrival time per station
-  As a STMate user, I would like to query the next three scheduled train arrivals in each direction for a station and line.
+  As a STMate user
+  I would like to query the next three scheduled train arrivals in each direction for a station and line
+  So that I can plan when to reach the station and which direction to travel.
 
   Scheduled arrivals use a simulated timetable. Station fixtures and timetable values are fictional; destination names match the metro line terminals.
   Line names use the colour identifiers shared with the metro-status feature.
@@ -78,7 +80,9 @@ Feature: Query next train arrival time per station
       | Longueuil-Université-de-Sherbrooke | 2026-10-05 10:03 |
     And the displayed arrival table is:
       | Berri-UQAM | Longueuil-Université-de-Sherbrooke |
-      | 10:01      | 10:03                              |
+      | 10:01      | 10:03                            |
+      |            |                                  |
+      |            |                                  |
 
   Scenario: ID002_A01 Request arrivals at an interchange without selecting a line (Alternate Flow)
     Given user "John" is logged in to STMate
@@ -242,7 +246,7 @@ Feature: Query next train arrival time per station
       | destination   | arrival_at       |
       | <destination> | 2026-10-05 10:05 |
     When user "John" requests scheduled arrivals for station "<station>" on line "<line>"
-    Then the request is rejected with message "Login required"
+    Then the request is rejected with message "Then the request is rejected with message "Unauthorized request for unauthenticated user."
     And no scheduled arrivals are returned
     And no arrival table is displayed
 
