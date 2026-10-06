@@ -131,10 +131,10 @@ Feature: Query next train arrival time per metro station
       | destination          | arrival_at       |
       | <active_destination> | 2026-10-05 10:01 |
       | <active_destination> | 2026-10-05 10:06 |
-    And the returned schedule for destination "<empty_destination>" is empty
-    And "No trains scheduled" is displayed for destination "<empty_destination>"
-    And scheduled times "10:01" and "10:06" are displayed in order for destination "<active_destination>"
-    And the remaining arrival slot for destination "<active_destination>" is empty
+    And the returned schedule for destination <empty_destination> is empty
+    And "No trains scheduled" is displayed for destination <empty_destination>
+    And scheduled times "10:01" and "10:06" are displayed in order for destination <active_destination>
+    And the remaining arrival slot for destination <active_destination> is empty
     And the request succeeds without an error
 
     Examples:
@@ -158,7 +158,7 @@ Feature: Query next train arrival time per metro station
 
   Scenario Outline: Return empty schedules while service is closed (Alternate Flow)
     Given user "John" is logged in to STMate
-    And the query time is "<query_time>"
+    And the query time is <query_time>
     And the published schedule for station "Station A" on line "green" contains:
       | destination      | arrival_at       |
       | Honoré-Beaugrand | 2026-10-05 05:05 |
@@ -218,7 +218,7 @@ Feature: Query next train arrival time per metro station
   Scenario Outline: Reject a line that does not serve the requested station (Error Flow)
     Given user "John" is logged in to STMate
     And the query time is "2026-10-05 10:00"
-    When user "John" requests scheduled arrivals for station "Station A" on line "<line>"
+    When user "John" requests scheduled arrivals for station "Station A" on line <line>
     Then the request is rejected with message "Line does not serve this station"
     And no scheduled arrivals are returned
     And no arrival table is displayed
@@ -242,10 +242,10 @@ Feature: Query next train arrival time per metro station
   Scenario Outline: Unauthorized user queries scheduled arrivals (Error Flow)
     Given user "John" is not logged in to STMate
     And the query time is "2026-10-05 10:00"
-    And the published schedule for station "<station>" on line "<line>" contains:
+    And the published schedule for station <station> on line <line> contains:
       | destination   | arrival_at       |
       | <destination> | 2026-10-05 10:05 |
-    When user "John" requests scheduled arrivals for station "<station>" on line "<line>"
+    When user "John" requests scheduled arrivals for station <station> on line <line>
     Then the request is rejected with message "Unauthorized request for unauthenticated user."
     And no scheduled arrivals are returned
     And no arrival table is displayed
