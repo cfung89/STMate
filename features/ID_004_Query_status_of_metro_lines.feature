@@ -1,6 +1,6 @@
+@ID004 @SprintA
 Feature: Query status of metro lines
-
-  As a STMate user
+  As an STMate user
   I would like to receive the status of a metro line
   So that I can plan my transit route and be aware of any interruptions
 

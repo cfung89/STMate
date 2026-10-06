@@ -1,5 +1,5 @@
+@ID001 @SprintA
 Feature: Add new user to STMate system
-
   As a new STMate user,
   I would like to register as a user of the STMate user system
   So that I can access the user utilities of STMate
@@ -38,7 +38,7 @@ Feature: Add new user to STMate system
 
     Examples:
       | user_name           | user_email               | user_password  | error                                                                   |
-      | "Shinpachi Shimura" | "otsufanboy@gintama.edo" | "iLuvOtsu0812" | "Error: user with this email already exist. Please change your email." |
+      | "Shinpachi Shimura" | "otsufanboy@gintama.edo" | "iLuvOtsu0812" | "Error: user with this email already exist. Please change your email."  |
 
   Scenario Outline: New user with invalid email attempts to register as user (Error Flow)
     Given a new user
@@ -47,7 +47,7 @@ Feature: Add new user to STMate system
     And the user account is not created
 
     Examples:
-      | user_name        | user_email             | user_password      | error                                                |
+      | user_name        | user_email             | user_password      | error                                                  |
       | "Gintoki Sakata" | "sakagin@gintama"      | "iLuvDesserts1010" | "Error: email is not valid. Please change your email." |
       | "Gintoki Sakata" | "sakagin.gintama"      | "iLuvDesserts1010" | "Error: email is not valid. Please change your email." |
       | "Gintoki Sakata" | "sakagin@gintama.edo." | "iLuvDesserts1010" | "Error: email is not valid. Please change your email." |
@@ -60,7 +60,7 @@ Feature: Add new user to STMate system
     And the user account is not created
 
     Examples:
-      | user_name        | user_email            | user_password      | error                                                                                                           |
+      | user_name        | user_email            | user_password      | error                                                                                                             |
       | "Gintoki Sakata" | "sakagin@gintama.edo" | "iLuvDesserts"     | "Error: password must contain at least 1 numerical number. Please change your password."                          |
       | "Gintoki Sakata" | "sakagin@gintama.edo" | "iluvdesserts1010" | "Error: password must contain at least 1 capitalized letter. Please change your password."                        |
       | "Gintoki Sakata" | "sakagin@gintama.edo" | "1010101010"       | "Error: password must contain at least 1 lowercase letter and 1 capitalized letter. Please change your password." |

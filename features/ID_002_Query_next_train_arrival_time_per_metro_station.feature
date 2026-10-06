@@ -1,6 +1,6 @@
 @ID002 @SprintA
-Feature: Query next train arrival time per station
-  As a STMate user
+Feature: Query next train arrival time per metro station
+  As an STMate user
   I would like to query the next three scheduled train arrivals in each direction for a station and line
   So that I can plan when to reach the station and which direction to travel.
 
@@ -31,7 +31,7 @@ Feature: Query next train arrival time per station
     And published timetables are available with no scheduled arrivals unless specified
     And user "John" exists in STMate
 
-  Scenario: ID002_N01 Authorized user queries a single-line station and receives the next three arrivals per direction (Normal Flow)
+  Scenario: Authorized user queries a single-line station and receives the next three arrivals per direction (Normal Flow)
     Given user "John" is logged in to STMate
     And the query time is "2026-10-05 10:00"
     And the published schedule for station "Station A" on line "green" contains:
@@ -62,7 +62,7 @@ Feature: Query next train arrival time per station
       | 10:05            | 10:07     |
       | 10:10            | 10:12     |
 
-  Scenario: ID002_N02 Authorized user queries an interchange station with a selected line (Normal Flow)
+  Scenario: Authorized user queries an interchange station with a selected line (Normal Flow)
     Given user "John" is logged in to STMate
     And the query time is "2026-10-05 10:00"
     And the published schedule for station "Station B" on line "green" contains:
@@ -84,7 +84,7 @@ Feature: Query next train arrival time per station
       |            |                                  |
       |            |                                  |
 
-  Scenario: ID002_A01 Request arrivals at an interchange without selecting a line (Alternate Flow)
+  Scenario: Request arrivals at an interchange without selecting a line (Alternate Flow)
     Given user "John" is logged in to STMate
     And the query time is "2026-10-05 10:00"
     When user "John" requests scheduled arrivals for station "Station B" without selecting a line
@@ -96,7 +96,7 @@ Feature: Query next train arrival time per station
     And no arrival table is displayed
     And the result is not an error or an empty-schedule result
 
-  Scenario: ID002_A02 Return fewer than three arrivals without using the next service period (Alternate Flow)
+  Scenario: Return fewer than three arrivals without using the next service period (Alternate Flow)
     Given user "John" is logged in to STMate
     And the query time is "2026-10-05 10:00"
     And the published schedule for station "Station A" on line "green" contains:
@@ -118,7 +118,7 @@ Feature: Query next train arrival time per station
       |                  | 10:09     |
       |                  |           |
 
-  Scenario Outline: ID002_A03 Return an empty schedule for one direction (Alternate Flow)
+  Scenario Outline: Return an empty schedule for one direction (Alternate Flow)
     Given user "John" is logged in to STMate
     And the query time is "2026-10-05 10:00"
     And the published schedule for station "Station A" on line "green" contains:
@@ -142,7 +142,7 @@ Feature: Query next train arrival time per station
       | Honoré-Beaugrand  | Angrignon          |
       | Angrignon         | Honoré-Beaugrand   |
 
-  Scenario: ID002_A04 Return two empty schedules during open service (Alternate Flow)
+  Scenario: Return two empty schedules during open service (Alternate Flow)
     Given user "John" is logged in to STMate
     And the query time is "2026-10-05 10:00"
     And the published schedule for station "Station A" on line "green" contains:
@@ -156,7 +156,7 @@ Feature: Query next train arrival time per station
     And no arrival times are displayed
     And the request succeeds without an error
 
-  Scenario Outline: ID002_A05 Return empty schedules while service is closed (Alternate Flow)
+  Scenario Outline: Return empty schedules while service is closed (Alternate Flow)
     Given user "John" is logged in to STMate
     And the query time is "<query_time>"
     And the published schedule for station "Station A" on line "green" contains:
@@ -178,7 +178,7 @@ Feature: Query next train arrival time per station
       | 2026-10-06 01:00 |
       | 2026-10-06 02:00 |
 
-  Scenario: ID002_A06 Order arrivals across midnight within the same service period (Alternate Flow)
+  Scenario: Order arrivals across midnight within the same service period (Alternate Flow)
     Given user "John" is logged in to STMate
     And the query time is "2026-10-05 23:58"
     And the published schedule for station "Station A" on line "green" contains:
@@ -207,7 +207,7 @@ Feature: Query next train arrival time per station
       | 00:04            | 00:06     |
       | 00:09            | 00:11     |
 
-  Scenario: ID002_E01 Reject a request for an unknown station (Error Flow)
+  Scenario: Reject a request for an unknown station (Error Flow)
     Given user "John" is logged in to STMate
     And the query time is "2026-10-05 10:00"
     When user "John" requests scheduled arrivals for station "Station X" without selecting a line
@@ -215,7 +215,7 @@ Feature: Query next train arrival time per station
     And no scheduled arrivals are returned
     And no arrival table is displayed
 
-  Scenario Outline: ID002_E02 Reject a line that does not serve the requested station (Error Flow)
+  Scenario Outline: Reject a line that does not serve the requested station (Error Flow)
     Given user "John" is logged in to STMate
     And the query time is "2026-10-05 10:00"
     When user "John" requests scheduled arrivals for station "Station A" on line "<line>"
@@ -228,7 +228,7 @@ Feature: Query next train arrival time per station
       | yellow  |
       | unknown |
 
-  Scenario: ID002_D01 Distinguish unavailable timetable data from an empty schedule (Data Unavailable)
+  Scenario: Distinguish unavailable timetable data from an empty schedule (Data Unavailable)
     Given user "John" is logged in to STMate
     And the query time is "2026-10-05 10:00"
     And the published timetable for station "Station A" on line "green" is unavailable
@@ -239,7 +239,7 @@ Feature: Query next train arrival time per station
     And no arrival table is displayed
     And "No trains scheduled" is not displayed
 
-  Scenario Outline: ID002_E03 Unauthorized user queries scheduled arrivals (Error Flow)
+  Scenario Outline: Unauthorized user queries scheduled arrivals (Error Flow)
     Given user "John" is not logged in to STMate
     And the query time is "2026-10-05 10:00"
     And the published schedule for station "<station>" on line "<line>" contains:
