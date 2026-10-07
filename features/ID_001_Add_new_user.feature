@@ -30,8 +30,8 @@ Feature: Add new user to STMate system
   Scenario Outline: New user with duplicate email attempts to register as user (Error Flow)
     Given a new user
     And the following registered users exist in the STMate system:
-      | user_name      | email                  | password           |
-      | Gintoki Sakata | otsufanboy@gintama.edo | iLuvDesserts1010 |
+      | user_name      | email                  | password          |
+      | Gintoki Sakata | otsufanboy@gintama.edo | iLuvDesserts1010  |
     When the user attempts to register with name <user_name> and email <user_email> and password <user_password>
     Then the error <error> shall be raised
     And the user account is not created
