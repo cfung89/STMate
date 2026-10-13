@@ -1,11 +1,5 @@
 # STMate
 
-# STM Developer API
+STMate is an STM live transit tracker for Montreal public transportation.
 
-curl -X GET "https://api.stm.info/pub/od/gtfs-rt/ic/v2/vehiclePositions" -H  "accept: application/x-protobuf" -H  "apiKey: l7050d3f5a445548b7abd03ad70411ed8f"
-
-curl -X GET "https://api.stm.info/pub/od/gtfs-rt/ic/v2/tripUpdates" -H  "accept: application/x-protobuf" -H  "apiKey: l7050d3f5a445548b7abd03ad70411ed8f"
-
-curl -X GET "https://api.stm.info/pub/od/i3/v2/messages/etatservice" -H  "accept: application/json" -H  "apiKey: l7050d3f5a445548b7abd03ad70411ed8f"
-
-curl -X GET "https://api.stm.info/pub/od/i3/v1/messages/etatservice" -H  "accept: application/json" -H  "apiKey: l7050d3f5a445548b7abd03ad70411ed8f"
+The project was built by Wissam Abchiche, Victoire Bergeron, Flavie Qin, Carolyn Wu, Qiuyu Huang, Olivier Mao, Emily Sun, Cyrus Fung, and Rémi Séguin in the scope of ECSE 428 - Software Engineering Practice at McGill University, taught by Prof. Robert Sabourin.
