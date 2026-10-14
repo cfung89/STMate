@@ -1,8 +1,15 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"os"
+
+	"github.com/cfung89/stmate/internal/cli"
+)
 
 func main() {
-	fmt.Println("Hello, CLI!")
-
+	if err := cli.Run(); err != nil {
+		fmt.Printf("Error: %s\n", err.Error())
+		os.Exit(1)
+	}
 }
