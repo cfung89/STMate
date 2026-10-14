@@ -1,0 +1,46 @@
+package db
+
+import (
+	"errors"
+	"sync"
+
+	"github.com/google/uuid"
+
+	"github.com/cfung89/stmate/internal/model"
+)
+
+type UserStore struct {
+	mu       sync.RWMutex
+	filePath string
+	users    map[uuid.UUID]model.User
+}
+
+func NewUserStore(filePath string) (*UserStore, error) {
+	s := &UserStore{filePath: filePath}
+	var err error
+	s.users, err = readDB[map[uuid.UUID]model.User](filePath)
+	if s.users == nil {
+		s.users = make(map[uuid.UUID]model.User)
+	}
+	return s, err
+}
+
+func (s *UserStore) GetByID(id uuid.UUID) (model.User, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	user, ok := s.users[id]
+	return user, ok
+}
+
+func (s *UserStore) Add(user model.User) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if _, exists := s.users[user.ID]; exists {
+		return errors.New("User already exists.")
+	}
+	return s.persist()
+}
+
+func (s *UserStore) persist() error {
+	return writeDB(s.filePath, s.users)
+}

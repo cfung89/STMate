@@ -1,6 +1,6 @@
-.PHONY: all build-server build-cli run-server run-cli clean fmt test
+.PHONY: all build-server build-cli clean fmt test testv
 
-all: fmt build-server build-cli
+all: fmt build-server build-cli test
 
 build-server:
 	go build -o bin/server ./cmd/server
@@ -8,13 +8,10 @@ build-server:
 build-cli:
 	go build -o bin/cli ./cmd/cli
 
-run-server:
-	go build ./cmd/server
-
-run-cli:
-	go run ./cmd/cli
-
 test: fmt
+	go test -race ./...
+
+testv: fmt
 	go test -v -race ./...
 
 fmt:
