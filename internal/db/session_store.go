@@ -1,0 +1,125 @@
+package db
+
+import (
+	"context"
+	"errors"
+	"log"
+	"sync"
+	"time"
+
+	"github.com/cfung89/stmate/internal/model"
+)
+
+var (
+	ErrSessionNotFound = errors.New("session not found")
+	ErrSessionExpired  = errors.New("session expired")
+)
+
+type SessionStore struct {
+	mu       sync.RWMutex
+	filePath string
+	sessions map[model.Token]model.Session
+	ticker   *time.Ticker // purge timer
+}
+
+func NewSessionStore(filePath string) (*SessionStore, error) {
+	s := &SessionStore{filePath: filePath}
+	var err error
+	s.sessions, err = readDB[map[model.Token]model.Session](filePath)
+	if s.sessions == nil {
+		s.sessions = make(map[model.Token]model.Session)
+	}
+	return s, err
+}
+
+func (s *SessionStore) GetByToken(token model.Token) (model.Session, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	user, ok := s.sessions[token]
+	return user, ok
+}
+
+func (s *SessionStore) Add(session model.Session) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if _, exists := s.sessions[session.Token]; exists {
+		return errors.New("Session already exists.")
+	}
+	return s.save()
+}
+
+func (s *SessionStore) Validate(token model.Token) (model.Session, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	session, exists := s.sessions[token]
+	if !exists {
+		return model.Session{}, ErrSessionNotFound
+	}
+	if time.Now().After(session.ExpiresAt) {
+		return model.Session{}, ErrSessionExpired
+	}
+	return session, nil
+}
+
+func (s *SessionStore) RevokeSession(token model.Token) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.sessions, token)
+	return s.save()
+}
+
+func (s *SessionStore) PurgeExpired() (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	currentTime := time.Now()
+	numPurged := 0
+	for token, session := range s.sessions {
+		if currentTime.After(session.ExpiresAt) {
+			delete(s.sessions, token)
+			numPurged++
+		}
+	}
+	return numPurged, s.save()
+}
+
+func (s *SessionStore) StartJanitor(ctx context.Context, purgeInterval time.Duration) {
+	s.mu.Lock()
+	if s.ticker != nil {
+		// already started
+		s.mu.Unlock()
+		return
+	}
+	ticker := time.NewTicker(purgeInterval)
+	s.ticker = ticker
+	s.mu.Unlock()
+
+	go func() {
+		defer func() {
+			ticker.Stop()
+			s.mu.Lock()
+			s.ticker = nil
+			s.mu.Unlock()
+		}()
+
+		for {
+			select {
+			case <-s.ticker.C:
+				count, err := s.PurgeExpired()
+				if err != nil {
+					log.Printf("[janitor] Failed to purge expired sessions: %v.\n", err)
+					continue
+				}
+				if count > 0 {
+					log.Printf("[janitor] Purged %d expired sessions.\n", count)
+				}
+			case <-ctx.Done():
+				log.Println("[janitor] Stopped session cleaner.")
+				return
+			}
+		}
+	}()
+}
+
+func (s *SessionStore) save() error {
+	return writeDB(s.filePath, s.sessions)
+}
