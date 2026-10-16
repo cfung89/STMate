@@ -2,12 +2,15 @@ package db
 
 import (
 	"errors"
+	"strings"
 	"sync"
 
 	"github.com/google/uuid"
 
 	"github.com/cfung89/stmate/internal/model"
 )
+
+var ErrEmailExists = errors.New("Error: user with this email already exists. Please change your email.")
 
 type UserStore struct {
 	mu       sync.RWMutex
@@ -38,7 +41,17 @@ func (s *UserStore) Add(user model.User) error {
 	if _, exists := s.users[user.ID]; exists {
 		return errors.New("User already exists.")
 	}
-	return s.persist()
+	for _, existing := range s.users {
+		if strings.EqualFold(existing.Email, user.Email) && user.Email != "" {
+			return ErrEmailExists
+		}
+	}
+	s.users[user.ID] = user
+	if err := s.persist(); err != nil {
+		delete(s.users, user.ID)
+		return err
+	}
+	return nil
 }
 
 func (s *UserStore) persist() error {
