@@ -22,6 +22,7 @@ type SessionStore struct {
 	ticker   *time.Ticker // purge timer
 }
 
+// Create a new SessionStore.
 func NewSessionStore(filePath string) (*SessionStore, error) {
 	s := &SessionStore{filePath: filePath}
 	var err error
@@ -32,6 +33,17 @@ func NewSessionStore(filePath string) (*SessionStore, error) {
 	return s, err
 }
 
+// Add a new Session to the SessionStore.
+func (s *SessionStore) Add(session model.Session) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if _, exists := s.sessions[session.Token]; exists {
+		return errors.New("Session already exists.")
+	}
+	return s.persist()
+}
+
+// Retrieve a Session from the SessionStore by its Token.
 func (s *SessionStore) GetByToken(token model.Token) (model.Session, bool) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -39,15 +51,7 @@ func (s *SessionStore) GetByToken(token model.Token) (model.Session, bool) {
 	return user, ok
 }
 
-func (s *SessionStore) Add(session model.Session) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if _, exists := s.sessions[session.Token]; exists {
-		return errors.New("Session already exists.")
-	}
-	return s.save()
-}
-
+// Validate a Token with the SessionStore. Returns the corresponding User Session.
 func (s *SessionStore) Validate(token model.Token) (model.Session, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -61,13 +65,15 @@ func (s *SessionStore) Validate(token model.Token) (model.Session, error) {
 	return session, nil
 }
 
+// Remove a Session from the SessionStore by Token.
 func (s *SessionStore) RevokeSession(token model.Token) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	delete(s.sessions, token)
-	return s.save()
+	return s.persist()
 }
 
+// Remove all expired Sessions from the SessionStore.
 func (s *SessionStore) PurgeExpired() (int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -79,9 +85,10 @@ func (s *SessionStore) PurgeExpired() (int, error) {
 			numPurged++
 		}
 	}
-	return numPurged, s.save()
+	return numPurged, s.persist()
 }
 
+// Start SessionStore janitor. Purges expired Sessions every `purgeInterval` amount of time.
 func (s *SessionStore) StartJanitor(ctx context.Context, purgeInterval time.Duration) {
 	s.mu.Lock()
 	if s.ticker != nil {
@@ -120,6 +127,6 @@ func (s *SessionStore) StartJanitor(ctx context.Context, purgeInterval time.Dura
 	}()
 }
 
-func (s *SessionStore) save() error {
+func (s *SessionStore) persist() error {
 	return writeDB(s.filePath, s.sessions)
 }

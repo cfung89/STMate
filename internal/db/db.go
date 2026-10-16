@@ -8,7 +8,7 @@ import (
 )
 
 type DB interface {
-	save() error
+	persist() error
 }
 
 func readDB[T any](filePath string) (T, error) {

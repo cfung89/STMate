@@ -38,9 +38,9 @@ func (s *UserStore) Add(user model.User) error {
 	if _, exists := s.users[user.ID]; exists {
 		return errors.New("User already exists.")
 	}
-	return s.save()
+	return s.persist()
 }
 
-func (s *UserStore) save() error {
+func (s *UserStore) persist() error {
 	return writeDB(s.filePath, s.users)
 }
