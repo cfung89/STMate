@@ -40,7 +40,7 @@ func (s *SessionStore) Add(session model.Session) error {
 	if _, exists := s.sessions[session.Token]; exists {
 		return errors.New("Session already exists.")
 	}
-	return s.persist()
+	return s.save()
 }
 
 // Retrieve a Session from the SessionStore by its Token.
@@ -70,7 +70,7 @@ func (s *SessionStore) RevokeSession(token model.Token) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	delete(s.sessions, token)
-	return s.persist()
+	return s.save()
 }
 
 // Remove all expired Sessions from the SessionStore.
@@ -85,7 +85,7 @@ func (s *SessionStore) PurgeExpired() (int, error) {
 			numPurged++
 		}
 	}
-	return numPurged, s.persist()
+	return numPurged, s.save()
 }
 
 // Start SessionStore janitor. Purges expired Sessions every `purgeInterval` amount of time.
@@ -127,6 +127,6 @@ func (s *SessionStore) StartJanitor(ctx context.Context, purgeInterval time.Dura
 	}()
 }
 
-func (s *SessionStore) persist() error {
+func (s *SessionStore) save() error {
 	return writeDB(s.filePath, s.sessions)
 }

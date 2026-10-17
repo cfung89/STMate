@@ -47,13 +47,13 @@ func (s *UserStore) Add(user model.User) error {
 		}
 	}
 	s.users[user.ID] = user
-	if err := s.persist(); err != nil {
+	if err := s.save(); err != nil {
 		delete(s.users, user.ID)
 		return err
 	}
 	return nil
 }
 
-func (s *UserStore) persist() error {
+func (s *UserStore) save() error {
 	return writeDB(s.filePath, s.users)
 }
