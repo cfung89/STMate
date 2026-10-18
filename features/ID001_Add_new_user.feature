@@ -4,8 +4,8 @@ Feature: Add new user to STMate system
   I would like to register as a user of the STMate user system
   So that I can access the user utilities of STMate
 
-  Background: 
-  Given a new user 
+  Background:
+    Given a new user
 
   Scenario Outline: New user registers as user (Normal Flow)
     When the user attempts to register with name <user_name> and email <user_email> and password <user_password>
