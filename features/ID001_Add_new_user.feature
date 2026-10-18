@@ -4,8 +4,10 @@ Feature: Add new user to STMate system
   I would like to register as a user of the STMate user system
   So that I can access the user utilities of STMate
 
+  Background: 
+  Given a new user 
+
   Scenario Outline: New user registers as user (Normal Flow)
-    Given a new user
     When the user attempts to register with name <user_name> and email <user_email> and password <user_password>
     Then the system succeeds with message <message>
     And the user account is successfully created
@@ -15,7 +17,6 @@ Feature: Add new user to STMate system
     | Gintoki Sakata | sakagin@gintama.edo | iLuvDesserts1010 | Account created successfully! |
 
   Scenario Outline: New user with duplicate name registers as user (Normal Flow)
-    Given a new user
     And the following registered users exist in the STMate system:
       | user_name | email               | password         |
       | Kagura    | sakagin@gintama.edo | iLuvDesserts1010 |
@@ -28,7 +29,6 @@ Feature: Add new user to STMate system
       | Kagura    | kagura@gintama.edo  | iLuvRice1103  | Account created successfully! |
 
   Scenario Outline: New user with duplicate email attempts to register as user (Error Flow)
-    Given a new user
     And the following registered users exist in the STMate system:
       | user_name      | email                  | password          |
       | Gintoki Sakata | otsufanboy@gintama.edo | iLuvDesserts1010  |
@@ -41,7 +41,6 @@ Feature: Add new user to STMate system
       | Shinpachi Shimura | otsufanboy@gintama.edo | iLuvOtsu0812  | Error: user with this email already exists. Please change your email. |
 
   Scenario Outline: New user with invalid email attempts to register as user (Error Flow)
-    Given a new user
     When the user attempts to register with name <user_name> and email <user_email> and password <user_password>
     Then the error <error> shall be raised
     And the user account is not created
@@ -54,7 +53,6 @@ Feature: Add new user to STMate system
       | Gintoki Sakata | saka,gin@gintama.edo | iLuvDesserts1010 | Error: email is not valid. Please change your email. |
 
   Scenario Outline: New user with invalid password attempts to register as user (Error Flow)
-    Given a new user
     When the user attempts to register with name <user_name> and email <user_email> and password <user_password>
     Then the error <error> shall be raised
     And the user account is not created
