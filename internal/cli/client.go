@@ -82,7 +82,7 @@ func Run() error {
 		}
 
 		fmt.Println(resp.Message)
-		
+
 	case "login":
 		if err := loginCmd.Parse(os.Args[2:]); err != nil {
 			return fmt.Errorf("Failed to parse login flags: %w", err)
