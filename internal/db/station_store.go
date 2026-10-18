@@ -2,10 +2,12 @@ package db
 
 import (
 	"errors"
-	"github.com/cfung89/stmate/internal/model"
-	"github.com/google/uuid"
+	"slices"
 	"strings"
 	"sync"
+
+	"github.com/cfung89/stmate/internal/model"
+	"github.com/google/uuid"
 )
 
 var ErrStationExists = errors.New("A station with this name already exists")
@@ -30,6 +32,10 @@ func (s *StationStore) GetByID(id uuid.UUID) (model.Station, bool) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	station, ok := s.stations[id]
+	if !ok {
+		return model.Station{}, false
+	}
+	station.ServiceAlerts = slices.Clone(station.ServiceAlerts)
 	return station, ok
 }
 
@@ -38,6 +44,7 @@ func (s *StationStore) GetByName(name string) (model.Station, bool) {
 	defer s.mu.RUnlock()
 	for _, u := range s.stations {
 		if strings.EqualFold(u.Name, name) {
+			u.ServiceAlerts = slices.Clone(u.ServiceAlerts)
 			return u, true
 		}
 	}

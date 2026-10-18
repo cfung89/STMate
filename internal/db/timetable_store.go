@@ -2,9 +2,11 @@ package db
 
 import (
 	"errors"
+	"slices"
+	"sync"
+
 	"github.com/cfung89/stmate/internal/model"
 	"github.com/google/uuid"
-	"sync"
 )
 
 type TimetableStore struct {
@@ -27,6 +29,10 @@ func (s *TimetableStore) GetByID(id uuid.UUID) (model.Timetable, bool) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	timetable, ok := s.timetables[id]
+	if !ok {
+		return model.Timetable{}, false
+	}
+	timetable.Schedule = slices.Clone(timetable.Schedule)
 	return timetable, ok
 }
 

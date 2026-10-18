@@ -17,7 +17,7 @@ type Line struct {
 
 func NewLine(name string, color string, stations []Station) (*Line, error) {
 	if color == "" || name == "" || len(stations) == 0 {
-		return nil, errors.New("Error: empty parameter for line creation")
+		return nil, errors.New("Empty parameter for line creation")
 	}
 
 	return &Line{

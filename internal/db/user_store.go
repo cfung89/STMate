@@ -33,6 +33,10 @@ func (s *UserStore) GetByID(id uuid.UUID) (model.User, bool) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	user, ok := s.users[id]
+	if !ok {
+		return model.User{}, false
+	}
+	user.Favourites = slices.Clone(user.Favourites)
 	return user, ok
 }
 

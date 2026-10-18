@@ -2,10 +2,12 @@ package db
 
 import (
 	"errors"
-	"github.com/cfung89/stmate/internal/model"
-	"github.com/google/uuid"
+	"slices"
 	"strings"
 	"sync"
+
+	"github.com/cfung89/stmate/internal/model"
+	"github.com/google/uuid"
 )
 
 var ErrLineExists = errors.New("A line with this name already exists")
@@ -30,6 +32,11 @@ func (s *LineStore) GetByID(id uuid.UUID) (model.Line, bool) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	line, ok := s.lines[id]
+	if !ok {
+		return model.Line{}, false
+	}
+	line.ServiceAlerts = slices.Clone(line.ServiceAlerts)
+	line.Stations = slices.Clone(line.Stations)
 	return line, ok
 }
 
@@ -38,6 +45,8 @@ func (s *LineStore) GetByName(name string) (model.Line, bool) {
 	defer s.mu.RUnlock()
 	for _, u := range s.lines {
 		if strings.EqualFold(u.Name, name) {
+			u.ServiceAlerts = slices.Clone(u.ServiceAlerts)
+			u.Stations = slices.Clone(u.Stations)
 			return u, true
 		}
 	}
