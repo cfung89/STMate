@@ -2,12 +2,10 @@ package db
 
 import (
 	"errors"
+	"github.com/cfung89/stmate/internal/model"
+	"github.com/google/uuid"
 	"strings"
 	"sync"
-
-	"github.com/google/uuid"
-
-	"github.com/cfung89/stmate/internal/model"
 )
 
 var ErrStationExists = errors.New("A station with this name already exists")
@@ -31,8 +29,8 @@ func NewStationStore(filePath string) (*StationStore, error) {
 func (s *StationStore) GetByID(id uuid.UUID) (model.Station, bool) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	user, ok := s.stations[id]
-	return user, ok
+	station, ok := s.stations[id]
+	return station, ok
 }
 
 func (s *StationStore) GetByName(name string) (model.Station, bool) {
@@ -46,20 +44,20 @@ func (s *StationStore) GetByName(name string) (model.Station, bool) {
 	return model.Station{}, false
 }
 
-func (s *StationStore) Add(user model.Station) error {
+func (s *StationStore) Add(station model.Station) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if _, exists := s.stations[user.ID]; exists {
+	if _, exists := s.stations[station.ID]; exists {
 		return errors.New("Station already exists.")
 	}
 	for _, existing := range s.stations {
-		if strings.EqualFold(existing.Name, user.Name) && user.Name != "" {
+		if strings.EqualFold(existing.Name, station.Name) && station.Name != "" {
 			return ErrStationExists
 		}
 	}
-	s.stations[user.ID] = user
+	s.stations[station.ID] = station
 	if err := s.save(); err != nil {
-		delete(s.stations, user.ID)
+		delete(s.stations, station.ID)
 		return err
 	}
 	return nil

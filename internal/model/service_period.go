@@ -10,7 +10,6 @@ import (
 type ServicePeriod struct {
 	StartTime time.Time `json:"start_time"`
 	EndTime   time.Time `json:"end_time"`
-	StationID uuid.UUID `json:"station_id"`
 }
 
 // Creates a new service period with the given start time, end time and the ID
@@ -20,6 +19,5 @@ func NewServicePeriod(startTime time.Time, endTime time.Time,
 	return &ServicePeriod{
 		StartTime: startTime,
 		EndTime:   endTime,
-		StationID: stationID,
 	}, nil
 }

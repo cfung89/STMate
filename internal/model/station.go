@@ -13,14 +13,14 @@ type Station struct {
 	Name          string         `json:"name"`
 	LineID        uuid.UUID      `json:"line_id"`
 	Operational   bool           `json:"operational"`
-	ScheduleID    uuid.UUID      `json:"timetable_id"`
+	TimetableID   uuid.UUID      `json:"timetable_id"`
 	ServiceAlerts []ServiceAlert `json:"service_alerts"`
 	ServicePeriod *ServicePeriod `json:"service_period"`
 	Accessibility bool           `json:"accessibility"`
 	Fare          float64        `json:"fare"`
 }
 
-func NewStation(name string, line uuid.UUID, schedule uuid.UUID,
+func NewStation(name string, line uuid.UUID, timetableID uuid.UUID,
 	servicePeriod *ServicePeriod, accessibility bool, fare float64) (*Station, error) {
 
 	if name == "" {
@@ -34,7 +34,7 @@ func NewStation(name string, line uuid.UUID, schedule uuid.UUID,
 		Name:          name,
 		LineID:        line,
 		Operational:   false,
-		ScheduleID:    schedule,
+		TimetableID:   timetableID,
 		ServicePeriod: servicePeriod,
 		Accessibility: accessibility,
 		Fare:          fare,

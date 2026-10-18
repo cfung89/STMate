@@ -5,7 +5,8 @@ import (
 )
 
 // The ServiceAlert struct represents a service alert that may happen on an STM station.
-// It holds information about the alert, as well as when the alert went into effect.
+// It holds information about the alert, assuming that there are predetermined alerts
+// for common cases such as maintenance delays, object on track, etc.
 type ServiceAlert struct {
 	ID          uuid.UUID `json:"id"`
 	Description string    `json:"description"`
