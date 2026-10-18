@@ -139,20 +139,19 @@ func Run() error {
 			"token":  resp.Token,
 			"expiry": resp.Expiry,
 		}
-		
+
 		if err := writeTokenFile("db/token.json", tokenData); err != nil {
 			fmt.Println("Login failed, unable to save the session token.")
 		} else {
 			fmt.Println(resp.Message)
 		}
-		
+
 	default:
 		return fmt.Errorf("Invalid subcommand.")
 	}
 
 	return nil
 }
-
 
 func writeTokenFile(filePath string, tokenData map[string]string) error {
 	bytes, err := json.MarshalIndent(tokenData, "", "  ")

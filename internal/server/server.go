@@ -15,9 +15,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/cfung89/stmate/internal/auth"
 	"github.com/cfung89/stmate/internal/db"
 	"github.com/cfung89/stmate/internal/model"
-	"github.com/cfung89/stmate/internal/auth"
 	"github.com/google/uuid"
 )
 
@@ -101,13 +101,13 @@ func New(users *db.UserStore) http.Handler {
 		if !exists {
 			writeJSONError(w, "Unable to login, no account associated with given email.", http.StatusBadRequest)
 			return
-		} 
+		}
 		if err := verifyPassword(input.Password, user.PasswordHash); err != nil {
 			writeJSONError(w, "Unable to login, incorrect password.", http.StatusBadRequest)
 			return
 		}
 
-		session, err := auth.NewSession(user.ID, 60 * time.Minute)
+		session, err := auth.NewSession(user.ID, 60*time.Minute)
 		if err != nil {
 			writeJSONError(w, "Unable to login, failed to create session.", http.StatusBadRequest)
 			return
@@ -116,9 +116,9 @@ func New(users *db.UserStore) http.Handler {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		json.NewEncoder(w).Encode(map[string]string{
-			"token":    string(session.Token),
-			"expiry":	session.ExpiresAt.String(),	
-			"message":  "Log in successful, welcome " + user.Name + "! You will be logged in for 60 minutes.",
+			"token":   string(session.Token),
+			"expiry":  session.ExpiresAt.String(),
+			"message": "Log in successful, welcome " + user.Name + "! You will be logged in for 60 minutes.",
 		})
 	})
 	return mux
