@@ -27,23 +27,23 @@ func New(users *db.UserStore) http.Handler {
 		decoder := json.NewDecoder(r.Body)
 		decoder.DisallowUnknownFields()
 		if err := decoder.Decode(&input); err != nil {
-			http.Error(w, "Invalid registration JSON.", http.StatusBadRequest)
+			writeJSONError(w, "Invalid registration JSON.", http.StatusBadRequest)
 			return
 		}
 		if err := decoder.Decode(&struct{}{}); err != io.EOF {
-			http.Error(w, "Invalid registration JSON.", http.StatusBadRequest)
+			writeJSONError(w, "Invalid registration JSON.", http.StatusBadRequest)
 			return
 		}
 		input.Name = strings.TrimSpace(input.Name)
 		input.Email = strings.ToLower(strings.TrimSpace(input.Email))
 		if input.Name == "" {
-			http.Error(w, "Name is required.", http.StatusBadRequest)
+			writeJSONError(w, "Name is required.", http.StatusBadRequest)
 			return
 		}
 		address, err := mail.ParseAddress(input.Email)
 		_, domain, _ := strings.Cut(input.Email, "@")
 		if err != nil || address.Address != input.Email || !strings.Contains(domain, ".") || strings.HasSuffix(domain, ".") {
-			http.Error(w, "Error: email is not valid. Please change your email.", http.StatusBadRequest)
+			writeJSONError(w, "Email is not valid. Please change your email.", http.StatusBadRequest)
 			return
 		}
 		if err := validatePassword(input.Password); err != nil {
@@ -52,7 +52,7 @@ func New(users *db.UserStore) http.Handler {
 		}
 		passwordHash, err := hashPassword(input.Password)
 		if err != nil {
-			http.Error(w, "Unable to create account.", http.StatusInternalServerError)
+			writeJSONError(w, "Unable to create account.", http.StatusBadRequest)
 			return
 		}
 		user := model.User{
@@ -63,9 +63,9 @@ func New(users *db.UserStore) http.Handler {
 		}
 		if err := users.Add(user); err != nil {
 			if errors.Is(err, db.ErrEmailExists) {
-				http.Error(w, err.Error(), http.StatusConflict)
+				writeJSONError(w, err.Error(), http.StatusBadRequest)
 			} else {
-				http.Error(w, "Unable to create account.", http.StatusInternalServerError)
+				writeJSONError(w, "Unable to create account.", http.StatusBadRequest)
 			}
 			return
 		}
@@ -99,7 +99,7 @@ func validatePassword(password string) error {
 		requirement = "1 numerical number"
 	}
 	if requirement != "" {
-		return fmt.Errorf("Error: password must contain at least %s. Please change your password.", requirement)
+		return fmt.Errorf("Password must contain at least %s. Please change your password.", requirement)
 	}
 	return nil
 }
@@ -114,4 +114,12 @@ func hashPassword(password string) (string, error) {
 		return "", err
 	}
 	return "pbkdf2-sha256$600000$" + hex.EncodeToString(salt) + "$" + hex.EncodeToString(hash), nil
+}
+
+func writeJSONError(w http.ResponseWriter, message string, status int) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(map[string]string{
+		"message": message,
+	})
 }

@@ -11,10 +11,10 @@ import (
 )
 
 func Run() error {
-	registerCmd := flag.NewFlagSet("register", flag.ContinueOnError)   // subcommand
-	registerName := registerCmd.String("name", "", "name")             // flag
-	registerEmail := registerCmd.String("email", "", "email")          // flag
-	registerPassword := registerCmd.String("password", "", "password") // flag
+	registerCmd := flag.NewFlagSet("register", flag.ContinueOnError)
+	registerName := registerCmd.String("name", "", "name")
+	registerEmail := registerCmd.String("email", "", "email")
+	registerPassword := registerCmd.String("password", "", "password")
 
 	// enforce subcommand
 	if len(os.Args) < 2 {
@@ -67,11 +67,17 @@ func Run() error {
 			return fmt.Errorf("Failed to read response body from server: %w", err)
 		}
 
+		var resp struct {
+			Message string `json:"message"`
+		}
+		if err := json.Unmarshal(responseBody, &resp); err != nil {
+			return fmt.Errorf("Unable to unmarshal JSON: %w", err)
+		}
 		if response.StatusCode != http.StatusCreated {
-			return fmt.Errorf("%s", responseBody)
+			return fmt.Errorf("%s", resp.Message)
 		}
 
-		fmt.Println(string(responseBody))
+		fmt.Println(resp.Message)
 
 	default:
 		return fmt.Errorf("Invalid subcommand.")
