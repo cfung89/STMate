@@ -38,7 +38,7 @@ Feature: Add new user to STMate system
 
     Examples:
       | user_name         | user_email             | user_password | error                                                                 |
-      | Shinpachi Shimura | otsufanboy@gintama.edo | iLuvOtsu0812  | Error: user with this email already exists. Please change your email. |
+      | Shinpachi Shimura | otsufanboy@gintama.edo | iLuvOtsu0812  | User with this email already exists. Please change your email. |
 
   Scenario Outline: New user with invalid email attempts to register as user (Error Flow)
     Given a new user
@@ -48,10 +48,10 @@ Feature: Add new user to STMate system
 
     Examples:
       | user_name      | user_email           | user_password    | error                                                |
-      | Gintoki Sakata | sakagin@gintama      | iLuvDesserts1010 | Error: email is not valid. Please change your email. |
-      | Gintoki Sakata | sakagin.gintama      | iLuvDesserts1010 | Error: email is not valid. Please change your email. |
-      | Gintoki Sakata | sakagin@gintama.edo. | iLuvDesserts1010 | Error: email is not valid. Please change your email. |
-      | Gintoki Sakata | saka,gin@gintama.edo | iLuvDesserts1010 | Error: email is not valid. Please change your email. |
+      | Gintoki Sakata | sakagin@gintama      | iLuvDesserts1010 | Email is not valid. Please change your email. |
+      | Gintoki Sakata | sakagin.gintama      | iLuvDesserts1010 | Email is not valid. Please change your email. |
+      | Gintoki Sakata | sakagin@gintama.edo. | iLuvDesserts1010 | Email is not valid. Please change your email. |
+      | Gintoki Sakata | saka,gin@gintama.edo | iLuvDesserts1010 | Email is not valid. Please change your email. |
 
   Scenario Outline: New user with invalid password attempts to register as user (Error Flow)
     Given a new user
@@ -61,8 +61,8 @@ Feature: Add new user to STMate system
 
     Examples:
       | user_name      | user_email          | user_password    | error                                                                                                           |
-      | Gintoki Sakata | sakagin@gintama.edo | iLuvDesserts     | Error: password must contain at least 1 numerical number. Please change your password.                          |
-      | Gintoki Sakata | sakagin@gintama.edo | iluvdesserts1010 | Error: password must contain at least 1 capitalized letter. Please change your password.                        |
-      | Gintoki Sakata | sakagin@gintama.edo | 1010101010       | Error: password must contain at least 1 lowercase letter and 1 capitalized letter. Please change your password. |
-      | Gintoki Sakata | sakagin@gintama.edo | iLuv10           | Error: password must contain at least 8 characters. Please change your password.                                |
+      | Gintoki Sakata | sakagin@gintama.edo | iLuvDesserts     | Password must contain at least 1 numerical number. Please change your password.                          |
+      | Gintoki Sakata | sakagin@gintama.edo | iluvdesserts1010 | Password must contain at least 1 capitalized letter. Please change your password.                        |
+      | Gintoki Sakata | sakagin@gintama.edo | 1010101010       | Password must contain at least 1 lowercase letter and 1 capitalized letter. Please change your password. |
+      | Gintoki Sakata | sakagin@gintama.edo | iLuv10           | Password must contain at least 8 characters. Please change your password.                                |
 

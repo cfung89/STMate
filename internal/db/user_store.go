@@ -11,7 +11,7 @@ import (
 	"github.com/cfung89/stmate/internal/model"
 )
 
-var ErrEmailExists = errors.New("Error: user with this email already exists. Please change your email.")
+var ErrEmailExists = errors.New("User with this email already exists. Please change your email.")
 
 type UserStore struct {
 	mu       sync.RWMutex
