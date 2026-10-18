@@ -2,6 +2,7 @@ package db
 
 import (
 	"errors"
+	"slices"
 	"strings"
 	"sync"
 
@@ -33,6 +34,18 @@ func (s *UserStore) GetByID(id uuid.UUID) (model.User, bool) {
 	defer s.mu.RUnlock()
 	user, ok := s.users[id]
 	return user, ok
+}
+
+func (s *UserStore) GetByEmail(email string) (model.User, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	for _, u := range s.users {
+		if strings.EqualFold(u.Email, email) {
+			u.Favourites = slices.Clone(u.Favourites)
+			return u, true
+		}
+	}
+	return model.User{}, false
 }
 
 func (s *UserStore) Add(user model.User) error {
