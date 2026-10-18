@@ -4,17 +4,6 @@ Feature: Query next train arrival time per metro station
   I would like to query the next three scheduled train arrivals in each direction for a station and line
   So that I can plan when to reach the station and which direction to travel.
 
-  Scheduled arrivals use a simulated timetable. Station fixtures and timetable values are fictional; destination names match the metro line terminals.
-  Line names use the colour identifiers shared with the metro-status feature.
-  Login is required to query scheduled arrivals.
-
-  Only arrivals at or after the query time in the current service period are eligible.
-  Service periods include their opening time and exclude their closing time.
-  Each direction is ordered independently by full arrival date and time.
-  Arrival tables have two destination columns and three arrival slots per column.
-  Times are displayed as HH:mm and unused arrival slots remain empty.
-  Empty schedules are valid results. Unavailable timetable data is a separate outcome.
-
   Background:
     Given the metro network contains the following station-line services:
       | station   | line   | destination_1    | destination_2                      |
