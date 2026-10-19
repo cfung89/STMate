@@ -36,8 +36,8 @@ So that I can access the user utilities of STMate
 
   Scenario Outline: New user attempts to log in with an incorrect password (Error Flow)
     When the user attempts to log in with the email address <email> and the password <user_password>
-    And <identifier> exists
-    And <user_password> does not match the password for <identifier>
+    And <email> exists
+    And <user_password> does not match the password for <email>
     Then the error <message> shall be raised
     And the user remains logged out
   
@@ -56,7 +56,7 @@ So that I can access the user utilities of STMate
       |          |iLoveRem123  |Please enter your email.     |
   
   Scenario Outline: New user attempts to log in with an empty password field (Error Flow)
-    When the user attempts to log in with the <identifier_type> <identifier> and the password <user_password>
+    When the user attempts to log in with the email <email> and the password <user_password>
     And <email> exists
     And the password field is empty
     Then the error <message> shall be raised
