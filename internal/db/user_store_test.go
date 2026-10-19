@@ -29,7 +29,7 @@ func TestNewUserStore(t *testing.T) {
 		}
 	})
 
-	// Generic file/JSON cases are covered in db_test.go; check error propagation here.
+	// Generic file/JSON cases are covered in db_test.go; check error propagation here
 	t.Run("invalid file returns an error", func(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "users.json")
 		if err := os.WriteFile(path, []byte(`{`), 0600); err != nil {
