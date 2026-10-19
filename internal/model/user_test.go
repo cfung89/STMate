@@ -15,9 +15,6 @@ func TestNewUser(t *testing.T) {
 	if user.ID == uuid.Nil {
 		t.Fatal("NewUser returned a zero UUID")
 	}
-	if _, err := uuid.Parse(user.ID.String()); err != nil {
-		t.Fatalf("Invalid user UUID: %v", err)
-	}
 
 	if user.Name != "User Name" || user.Email != "user@example.com" || user.PasswordHash != "stored-password-hash" {
 		t.Fatalf("Supplied user fields were not preserved")
