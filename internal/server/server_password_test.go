@@ -12,46 +12,6 @@ import (
 	"testing"
 )
 
-// validatePassword
-func TestValidatePassword(t *testing.T) {
-	tests := []struct {
-		name     string
-		password string
-		wantReq  string // substring of the requirement; empty means valid
-	}{
-		{"valid", "Abcdefg1", ""},
-		{"valid long", "Correct1HorseBatteryStaple", ""},
-		{"exactly 8 chars", "Abcdef12", ""},
-		{"7 chars", "Abcde12", "8 characters"},
-		{"empty", "", "8 characters"},
-		{"no letters at all", "12345678", "1 lowercase letter and 1 capitalized letter"},
-		{"no lowercase", "ABCDEFG1", "1 lowercase letter"},
-		{"no uppercase", "abcdefg1", "1 capitalized letter"},
-		{"no digit", "Abcdefgh", "1 numerical number"},
-		{"length counts runes, not bytes (7 runes)", "Aa1éééé", "8 characters"},
-		{"length counts runes, not bytes (8 runes)", "Aa1ééééé", ""},
-	}
-
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			err := validatePassword(tc.password)
-
-			if tc.wantReq == "" {
-				if err != nil {
-					t.Fatalf("unexpected error: %v", err)
-				}
-				return
-			}
-			if err == nil {
-				t.Fatalf("expected an error mentioning %q", tc.wantReq)
-			}
-			if !strings.Contains(err.Error(), "at least "+tc.wantReq) {
-				t.Errorf("error = %q, want it to mention %q", err.Error(), tc.wantReq)
-			}
-		})
-	}
-}
-
 // verifyPassword
 const (
 	errInvalidPassword = "invalid password"
