@@ -7,10 +7,11 @@ import (
 	"github.com/cfung89/stmate/internal/db"
 )
 
-func New(users *db.UserStore) http.Handler {
+func New(users *db.UserStore, sessions *db.SessionStore) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /register", registerHandler(users))
-	mux.HandleFunc("POST /login", loginHandler(users))
+	mux.HandleFunc("POST /login", loginHandler(users, sessions))
+	mux.HandleFunc("POST /logout", logoutHandler(sessions))
 	return mux
 }
 

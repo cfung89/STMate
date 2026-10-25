@@ -38,7 +38,7 @@ func main() {
 	// Start server
 	srv := &http.Server{
 		Addr:              ":8080",
-		Handler:           server.New(user_store),
+		Handler:           server.New(user_store, session_store),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	log.Printf("STMate server listening on %s", srv.Addr)

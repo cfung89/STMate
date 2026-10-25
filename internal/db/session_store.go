@@ -40,6 +40,7 @@ func (s *SessionStore) Add(session model.Session) error {
 	if _, exists := s.sessions[session.Token]; exists {
 		return errors.New("Session already exists.")
 	}
+	s.sessions[session.Token] = session
 	return s.save()
 }
 
