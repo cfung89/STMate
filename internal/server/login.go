@@ -42,7 +42,7 @@ func loginHandler(users *db.UserStore, sessions *db.SessionStore) http.HandlerFu
 			writeJSONError(w, "Unable to login, failed to create session.", http.StatusBadRequest)
 			return
 		}
-		
+
 		if err := sessions.Add(session); err != nil {
 			writeJSONError(w, "Failed to add session to session store.", http.StatusInternalServerError)
 			return

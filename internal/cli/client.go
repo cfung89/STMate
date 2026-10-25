@@ -196,7 +196,7 @@ func Run() error {
 		if response.StatusCode != http.StatusOK {
 			return fmt.Errorf("%s", resp.Message)
 		}
-		
+
 		// delete token file on client side
 		if err := os.Remove(tokenPath); err != nil {
 			fmt.Errorf("Logged out in server but unable to delete token file.")
