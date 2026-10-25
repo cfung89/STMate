@@ -28,8 +28,7 @@ func newLoginServer(t *testing.T) (*db.UserStore, *httptest.Server) {
 	}
 	sessions, err := db.NewSessionStore(filepath.Join(dir, "sessions.json"))
 	if err != nil {
-		os.RemoveAll(dir)
-		return err
+		t.Fatal(err)
 	}
 	testServer := httptest.NewServer(server.New(users, sessions))
 	t.Cleanup(testServer.Close)

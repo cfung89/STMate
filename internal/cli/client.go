@@ -165,7 +165,7 @@ func Run() error {
 			Token string `json:"token"`
 		}
 		if err := json.Unmarshal(tokenBytes, &tokenData); err != nil {
-			return fmt.Errorf("Failed to parse token data", err)
+			return fmt.Errorf("Failed to parse token data: %w", err)
 		}
 
 		logoutBody, err := json.Marshal(tokenData)
