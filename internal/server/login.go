@@ -11,7 +11,7 @@ import (
 	"github.com/cfung89/stmate/internal/db"
 )
 
-func loginHandler(users *db.UserStore) http.HandlerFunc {
+func loginHandler(users *db.UserStore, sessions *db.SessionStore) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var input struct{ Email, Password string }
 		r.Body = http.MaxBytesReader(w, r.Body, 4096)
@@ -40,6 +40,11 @@ func loginHandler(users *db.UserStore) http.HandlerFunc {
 		session, err := auth.NewSession(user.ID, 60*time.Minute)
 		if err != nil {
 			writeJSONError(w, "Unable to login, failed to create session.", http.StatusBadRequest)
+			return
+		}
+
+		if err := sessions.Add(session); err != nil {
+			writeJSONError(w, "Failed to add session to session store.", http.StatusInternalServerError)
 			return
 		}
 

@@ -12,12 +12,13 @@ import (
 func TestServer(t *testing.T) {
 	// Create temp db
 	users, err := db.NewUserStore(t.TempDir() + "/users.json")
+	sessions, err := db.NewSessionStore(t.TempDir() + "/sessions.json")
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	// Initialize server
-	handler := server.New(users)
+	handler := server.New(users, sessions)
 
 	// Send a test request (new user)
 	req := httptest.NewRequest(

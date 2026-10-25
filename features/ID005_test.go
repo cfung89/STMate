@@ -44,7 +44,13 @@ func (tc *loginTestContext) setup() error {
 		return err
 	}
 
-	tc.server = httptest.NewServer(server.New(users))
+	sessions, err := db.NewSessionStore(filepath.Join(dir, "sessions.json"))
+	if err != nil {
+		os.RemoveAll(dir)
+		return err
+	}
+
+	tc.server = httptest.NewServer(server.New(users, sessions))
 	tc.tempDir = dir
 	tc.statusCode = 0
 	tc.response = ""

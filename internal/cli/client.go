@@ -20,6 +20,10 @@ func Run() error {
 	loginEmail := loginCmd.String("email", "", "email")
 	loginPassword := loginCmd.String("password", "", "password")
 
+	logoutCmd := flag.NewFlagSet("logout", flag.ContinueOnError)
+
+	tokenPath := "db/token.json"
+
 	// enforce subcommand
 	if len(os.Args) < 2 {
 		return fmt.Errorf("Expected a subcommand.")
@@ -140,8 +144,62 @@ func Run() error {
 			"expiry": resp.Expiry,
 		}
 
-		if err := writeTokenFile("db/token.json", tokenData); err != nil {
-			fmt.Println("Login failed, unable to save the session token.")
+		if err := writeTokenFile(tokenPath, tokenData); err != nil {
+			fmt.Errorf("Login failed, unable to save the session token: %w", err)
+		} else {
+			fmt.Println(resp.Message)
+		}
+
+	case "logout":
+		if err := logoutCmd.Parse(os.Args[2:]); err != nil {
+			return fmt.Errorf("Failed to parse logout flags: %w", err)
+		}
+
+		// read token file to send authentication to backend
+		tokenBytes, err := os.ReadFile(tokenPath)
+		if err != nil {
+			return fmt.Errorf("Not logged in to a session.")
+		}
+
+		var tokenData struct {
+			Token string `json:"token"`
+		}
+		if err := json.Unmarshal(tokenBytes, &tokenData); err != nil {
+			return fmt.Errorf("Failed to parse token data: %w", err)
+		}
+
+		logoutBody, err := json.Marshal(tokenData)
+		if err != nil {
+			return fmt.Errorf("Failed to encode token data as JSON: %w", err)
+		}
+
+		// send request to backend server
+		response, err := http.Post("http://localhost:8080/logout", "application/json", bytes.NewBuffer(logoutBody))
+		if err != nil {
+			return fmt.Errorf("Failed to send logout request to server: %w", err)
+		}
+
+		defer response.Body.Close()
+
+		responseBody, err := io.ReadAll(response.Body)
+		if err != nil {
+			return fmt.Errorf("Failed to read response body from server: %w", err)
+		}
+
+		var resp struct {
+			Message string `json:"message"`
+		}
+
+		if err := json.Unmarshal(responseBody, &resp); err != nil {
+			return fmt.Errorf("Unable to unmarshal JSON: %w", err)
+		}
+		if response.StatusCode != http.StatusOK {
+			return fmt.Errorf("%s", resp.Message)
+		}
+
+		// delete token file on client side
+		if err := os.Remove(tokenPath); err != nil {
+			fmt.Errorf("Logged out in server but unable to delete token file: %w", err)
 		} else {
 			fmt.Println(resp.Message)
 		}

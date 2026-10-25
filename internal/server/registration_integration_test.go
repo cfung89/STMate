@@ -30,7 +30,11 @@ func newRegistrationServer(t *testing.T) (*db.UserStore, *httptest.Server, strin
 	if err != nil {
 		t.Fatal(err)
 	}
-	testServer := httptest.NewServer(server.New(users))
+	sessions, err := db.NewSessionStore(filepath.Join(t.TempDir(), "sessions.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	testServer := httptest.NewServer(server.New(users, sessions))
 	t.Cleanup(testServer.Close)
 
 	return users, testServer, path
