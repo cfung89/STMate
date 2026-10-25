@@ -145,7 +145,7 @@ func Run() error {
 		}
 
 		if err := writeTokenFile(tokenPath, tokenData); err != nil {
-			fmt.Errorf("Login failed, unable to save the session token.")
+			fmt.Errorf("Login failed, unable to save the session token: %w", err)
 		} else {
 			fmt.Println(resp.Message)
 		}
@@ -199,7 +199,7 @@ func Run() error {
 
 		// delete token file on client side
 		if err := os.Remove(tokenPath); err != nil {
-			fmt.Errorf("Logged out in server but unable to delete token file.")
+			fmt.Errorf("Logged out in server but unable to delete token file: %w", err)
 		} else {
 			fmt.Println(resp.Message)
 		}
