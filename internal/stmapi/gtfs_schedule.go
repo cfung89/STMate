@@ -1,4 +1,3 @@
-
 package stmapi
 
 import (
@@ -72,13 +71,13 @@ func LoadSchedule(zipPath string) (*Schedule, error) {
 
 	metroRoutes := make(map[string]bool)
 
-   // Read the routes.txt file to identify metro routes and populate the Routes map
+	// Read the routes.txt file to identify metro routes and populate the Routes map
 	err = readCSV(&zr.Reader, "routes.txt", func(header map[string]int, row []string) error {
 		if get(row, header, "route_type") != "1" { // Only consider metro routes (route_type = 1)
 			return nil
 		}
 
-		id := get(row, header, "route_id") 
+		id := get(row, header, "route_id")
 		metroRoutes[id] = true
 		schedule.Routes[id] = Route{Name: get(row, header, "route_short_name")}
 		return nil
@@ -87,11 +86,10 @@ func LoadSchedule(zipPath string) (*Schedule, error) {
 		return nil, err
 	}
 
-
 	// Read the trips.txt file to populate the Trips map for metro routes
 	err = readCSV(&zr.Reader, "trips.txt", func(header map[string]int, row []string) error {
 		routeID := get(row, header, "route_id")
-		if !metroRoutes[routeID] { 	// Only consider trips for metro routes
+		if !metroRoutes[routeID] { // Only consider trips for metro routes
 			return nil
 		}
 

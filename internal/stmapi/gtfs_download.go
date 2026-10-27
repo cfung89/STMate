@@ -1,13 +1,12 @@
-
 package stmapi
 
 import (
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
 	"time"
-	"io"
 )
 
 const gtfsURL = "https://www.stm.info/sites/default/files/gtfs/gtfs_stm.zip"
