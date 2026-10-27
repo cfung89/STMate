@@ -29,6 +29,9 @@ func TestArrivalLogin(t *testing.T) {
 	if err := sessions.RevokeSession("revoked"); err != nil {
 		t.Fatal(err)
 	}
+	data := arrivalTestData(t)
+	data.Stations, data.Lines = selectionStores(t)
+	handler := New(nil, sessions, data)
 
 	cases := []struct {
 		name   string
@@ -42,27 +45,30 @@ func TestArrivalLogin(t *testing.T) {
 		{"missing bearer token", "Bearer", http.StatusUnauthorized},
 		{"wrong scheme", "Basic valid", http.StatusUnauthorized},
 		{"extra fields", "Bearer valid extra", http.StatusUnauthorized},
-		{"valid token", "Bearer valid", http.StatusNotImplemented},
+		{"valid token", "Bearer valid", http.StatusOK},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			req := httptest.NewRequest(http.MethodGet, "/arrivals?station=Station+A&line=green", nil)
 			req.Header.Set("Authorization", tc.header)
 			res := httptest.NewRecorder()
-			New(nil, sessions).ServeHTTP(res, req)
+			handler.ServeHTTP(res, req)
 			if res.Code != tc.status {
 				t.Fatalf("Expected status %d, got %d", tc.status, res.Code)
 			}
-			var body map[string]string
+			var body arrivalResponse
 			if err := json.Unmarshal(res.Body.Bytes(), &body); err != nil {
 				t.Fatal(err)
 			}
 			want := "Unauthorized request for unauthenticated user."
-			if tc.status == http.StatusNotImplemented {
-				want = "Arrival queries are not implemented yet."
+			if tc.status == http.StatusOK {
+				want = ""
+				if len(body.Directions) != 2 {
+					t.Fatalf("Authenticated request did not return both directions: %+v", body)
+				}
 			}
-			if body["message"] != want {
-				t.Errorf("Expected message %q, got %q", want, body["message"])
+			if body.Message != want {
+				t.Errorf("Expected message %q, got %q", want, body.Message)
 			}
 		})
 	}

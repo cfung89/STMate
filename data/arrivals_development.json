@@ -1,0 +1,115 @@
+{
+  "coverage": {
+    "start_time": "2026-10-05T00:00:00-04:00",
+    "end_time": "2026-10-07T01:00:00-04:00"
+  },
+  "services": [
+    {
+      "station": "Station A",
+      "line": "green",
+      "route": "green",
+      "destinations": ["Honoré-Beaugrand", "Angrignon"],
+      "available": true,
+      "periods": [
+        {
+          "service_date": "2026-10-05T00:00:00-04:00",
+          "start_time": "2026-10-05T05:00:00-04:00",
+          "end_time": "2026-10-06T01:00:00-04:00"
+        },
+        {
+          "service_date": "2026-10-06T00:00:00-04:00",
+          "start_time": "2026-10-06T05:00:00-04:00",
+          "end_time": "2026-10-07T01:00:00-04:00"
+        }
+      ],
+      "arrivals": {
+        "20261005": [
+          {"time": "10:15:00", "line": "green", "destination": "Honoré-Beaugrand"},
+          {"time": "09:58:00", "line": "green", "destination": "Honoré-Beaugrand"},
+          {"time": "10:05:00", "line": "green", "destination": "Honoré-Beaugrand"},
+          {"time": "10:00:00", "line": "green", "destination": "Honoré-Beaugrand"},
+          {"time": "10:10:00", "line": "green", "destination": "Honoré-Beaugrand"},
+          {"time": "10:17:00", "line": "green", "destination": "Angrignon"},
+          {"time": "10:07:00", "line": "green", "destination": "Angrignon"},
+          {"time": "09:59:00", "line": "green", "destination": "Angrignon"},
+          {"time": "10:12:00", "line": "green", "destination": "Angrignon"},
+          {"time": "10:02:00", "line": "green", "destination": "Angrignon"},
+          {"time": "24:14:00", "line": "green", "destination": "Honoré-Beaugrand"},
+          {"time": "23:55:00", "line": "green", "destination": "Honoré-Beaugrand"},
+          {"time": "24:04:00", "line": "green", "destination": "Honoré-Beaugrand"},
+          {"time": "23:59:00", "line": "green", "destination": "Honoré-Beaugrand"},
+          {"time": "24:09:00", "line": "green", "destination": "Honoré-Beaugrand"},
+          {"time": "24:16:00", "line": "green", "destination": "Angrignon"},
+          {"time": "24:11:00", "line": "green", "destination": "Angrignon"},
+          {"time": "24:01:00", "line": "green", "destination": "Angrignon"},
+          {"time": "24:06:00", "line": "green", "destination": "Angrignon"}
+        ],
+        "20261006": [
+          {"time": "05:05:00", "line": "green", "destination": "Honoré-Beaugrand"},
+          {"time": "05:10:00", "line": "green", "destination": "Angrignon"}
+        ]
+      }
+    },
+    {
+      "station": "Station B",
+      "line": "green",
+      "route": "green",
+      "destinations": ["Honoré-Beaugrand", "Angrignon"],
+      "available": true,
+      "periods": [
+        {
+          "service_date": "2026-10-05T00:00:00-04:00",
+          "start_time": "2026-10-05T05:00:00-04:00",
+          "end_time": "2026-10-06T01:00:00-04:00"
+        },
+        {
+          "service_date": "2026-10-06T00:00:00-04:00",
+          "start_time": "2026-10-06T05:00:00-04:00",
+          "end_time": "2026-10-07T01:00:00-04:00"
+        }
+      ],
+      "arrivals": {
+        "20261005": [
+          {"time": "10:00:00", "line": "green", "destination": "Honoré-Beaugrand"},
+          {"time": "10:02:00", "line": "green", "destination": "Angrignon"}
+        ],
+        "20261006": []
+      }
+    },
+    {
+      "station": "Station B",
+      "line": "yellow",
+      "route": "yellow",
+      "destinations": ["Berri-UQAM", "Longueuil-Université-de-Sherbrooke"],
+      "available": true,
+      "periods": [
+        {
+          "service_date": "2026-10-05T00:00:00-04:00",
+          "start_time": "2026-10-05T05:00:00-04:00",
+          "end_time": "2026-10-06T01:00:00-04:00"
+        },
+        {
+          "service_date": "2026-10-06T00:00:00-04:00",
+          "start_time": "2026-10-06T05:00:00-04:00",
+          "end_time": "2026-10-07T01:00:00-04:00"
+        }
+      ],
+      "arrivals": {
+        "20261005": [
+          {"time": "10:01:00", "line": "yellow", "destination": "Berri-UQAM"},
+          {"time": "10:03:00", "line": "yellow", "destination": "Longueuil-Université-de-Sherbrooke"}
+        ],
+        "20261006": []
+      }
+    },
+    {
+      "station": "Station C",
+      "line": "green",
+      "route": "green",
+      "destinations": ["Honoré-Beaugrand", "Angrignon"],
+      "available": false,
+      "periods": [],
+      "arrivals": {}
+    }
+  ]
+}

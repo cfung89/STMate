@@ -7,18 +7,18 @@ import (
 	"github.com/cfung89/stmate/internal/db"
 )
 
-func New(users *db.UserStore, sessions *db.SessionStore) http.Handler {
+func New(users *db.UserStore, sessions *db.SessionStore, arrivals ...*ArrivalData) http.Handler {
+	var data *ArrivalData
+	if len(arrivals) > 0 {
+		data = arrivals[0]
+	}
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /register", registerHandler(users))
 	mux.HandleFunc("POST /login", loginHandler(users, sessions))
 	mux.HandleFunc("POST /logout", logoutHandler(sessions))
-	mux.HandleFunc("GET /arrivals", requireLogin(sessions, arrivalsHandler))
+	mux.HandleFunc("GET /arrivals", requireLogin(sessions, arrivalsHandler(data)))
 	return mux
-}
-
-func arrivalsHandler(w http.ResponseWriter, r *http.Request) {
-	// TODO: Replace this placeholder with the arrival queries from TID014.
-	writeJSONError(w, "Arrival queries are not implemented yet.", http.StatusNotImplemented)
 }
 
 func writeJSONError(w http.ResponseWriter, message string, status int) {
