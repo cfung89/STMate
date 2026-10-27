@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -14,19 +15,25 @@ import (
 const PURGE_INTERVAL = 15 * time.Minute
 
 func main() {
-	if err := os.MkdirAll("db", 0755); err != nil {
+	if err := run(); err != nil {
 		log.Fatal(err)
+	}
+}
+
+func run() error {
+	if err := os.MkdirAll("db", 0755); err != nil {
+		return err
 	}
 
 	// Start DB stores
 	user_store, userErr := db.NewUserStore("db/users.json")
 	if userErr != nil {
-		log.Fatal(userErr)
+		return userErr
 	}
 
 	session_store, sessionErr := db.NewSessionStore("db/sessions.json")
 	if sessionErr != nil {
-		log.Fatal(sessionErr)
+		return sessionErr
 	}
 
 	// Start Session janitor
@@ -35,12 +42,44 @@ func main() {
 	defer cancel()
 	session_store.StartJanitor(ctxWithCancel, PURGE_INTERVAL)
 
+	var arrivals *server.ArrivalData
+	fixturePath := os.Getenv("STMATE_ARRIVALS_FIXTURE")
+	fixedNow := os.Getenv("STMATE_ARRIVALS_NOW")
+	if fixedNow != "" && fixturePath == "" {
+		return fmt.Errorf("STMATE_ARRIVALS_NOW requires STMATE_ARRIVALS_FIXTURE")
+	}
+
+	if fixturePath != "" {
+		if fixedNow == "" {
+			return fmt.Errorf("development arrivals require STMATE_ARRIVALS_NOW")
+		}
+		now, err := time.Parse(time.RFC3339, fixedNow)
+		if err != nil {
+			return err
+		}
+
+		directory, err := os.MkdirTemp("", "stmate-arrivals-")
+		if err != nil {
+			return err
+		}
+		defer os.RemoveAll(directory)
+
+		arrivals, err = loadDevelopmentArrivals(fixturePath, directory)
+		if err != nil {
+			return err
+		}
+		arrivals.Now = func() time.Time { return now }
+		log.Printf("DEVELOPMENT arrivals: file=%s clock=%s", fixturePath, fixedNow)
+	} else {
+		log.Print("Arrivals unavailable: live STM dependencies are not configured")
+	}
+
 	// Start server
 	srv := &http.Server{
 		Addr:              ":8080",
-		Handler:           server.New(user_store, session_store),
+		Handler:           server.New(user_store, session_store, arrivals),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	log.Printf("STMate server listening on %s", srv.Addr)
-	log.Fatal(srv.ListenAndServe())
+	return srv.ListenAndServe()
 }
