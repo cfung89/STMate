@@ -20,9 +20,9 @@ Feature: Query accessibility information per metro station
 
   Scenario: User requests accessibility information for a station with elevator access and escalator access going up (Alternate Flow)
     Given user "John" is logged in to STMate
-    And station "Pie-IX" has elevator access
-    And station "Pie-IX" has escalator access going up
-    When the user requests the accessibility information of the station "Pie-IX"
+    And station "Viau" has elevator access
+    And station "Viau" has escalator access going up
+    When the user requests the accessibility information of the station "Viau"
     Then the system succeeds with message "This station has elevator access and escalator access going up."
 
   Scenario: User requests accessibility information for a station with no elevator access and escalator access going up and down (Alternate Flow)
