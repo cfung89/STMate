@@ -1,6 +1,7 @@
 package db
 
 import (
+	"cmp"
 	"errors"
 	"slices"
 	"strings"
@@ -51,6 +52,27 @@ func (s *LineStore) GetByName(name string) (model.Line, bool) {
 		}
 	}
 	return model.Line{}, false
+}
+
+// GetByStationID returns the lines serving a station, sorted by name.
+func (s *LineStore) GetByStationID(stationID uuid.UUID) []model.Line {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	lines := []model.Line{}
+	for _, line := range s.lines {
+		for _, station := range line.Stations {
+			if station.ID == stationID {
+				line.Stations = slices.Clone(line.Stations)
+				line.ServiceAlerts = slices.Clone(line.ServiceAlerts)
+				lines = append(lines, line)
+				break
+			}
+		}
+	}
+	slices.SortFunc(lines, func(a, b model.Line) int {
+		return cmp.Compare(a.Name, b.Name)
+	})
+	return lines
 }
 
 func (s *LineStore) Add(line model.Line) error {
