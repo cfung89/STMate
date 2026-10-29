@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"time"
 )
 
 func Run() error {
@@ -23,6 +24,11 @@ func Run() error {
 	logoutCmd := flag.NewFlagSet("logout", flag.ContinueOnError)
 
 	tokenPath := "db/token.json"
+
+	// Arrival display
+	displayCmd := flag.NewFlagSet("show", flag.ContinueOnError)
+	displayStation := displayCmd.String("station", "", "station")
+	displayLine := displayCmd.String("line", "", "line")
 
 	// enforce subcommand
 	if len(os.Args) < 2 {
@@ -202,6 +208,139 @@ func Run() error {
 			fmt.Errorf("Logged out in server but unable to delete token file: %w", err)
 		} else {
 			fmt.Println(resp.Message)
+		}
+
+	// Arrival table display
+	case "show":
+		if err := displayCmd.Parse(os.Args[2:]); err != nil {
+			return fmt.Errorf("Failed to parse arrival table display flags: %w", err)
+		}
+
+		// Check for existence of all required flags
+		providedFlags := make(map[string]bool)
+		displayCmd.Visit(func(f *flag.Flag) {
+			providedFlags[f.Name] = true
+		})
+
+		if !providedFlags["station"] {
+			return fmt.Errorf("Missing required flag: -station")
+		}
+
+		if !providedFlags["line"] {
+			return fmt.Errorf("Missing required flag: -direction")
+		}
+
+		// read token file to send authentication through GET /arrivals request
+		tokenBytes, err := os.ReadFile(tokenPath)
+		if err != nil {
+			return fmt.Errorf("Not logged in to a session.")
+		}
+
+		// retrieve token data
+		var tokenData struct {
+			Token string `json:"token"`
+		}
+		if err := json.Unmarshal(tokenBytes, &tokenData); err != nil {
+			return fmt.Errorf("Failed to parse token data: %w", err)
+		}
+
+		// create the GET request at /arrivals, requiring authorization
+		req, err := http.NewRequest(
+			http.MethodGet,
+			fmt.Sprintf("http://localhost:8080/arrivals?station=%s&line=%s", *displayStation, *displayLine),
+			nil,
+		)
+		if err != nil {
+			return fmt.Errorf("Failed to create a GET request to /arrivals with error %w", err)
+		}
+		// set authorization with the login session token data
+		req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", tokenData.Token))
+
+		response, err := http.DefaultClient.Do(req)
+		if err != nil {
+			return fmt.Errorf("Failed to send arrival display request for station %s to server: %w", *displayStation, err)
+		}
+
+		// TODO: Assuming correct response retrieved with the following structure. Not tested yet.
+		// 		{
+		//   "source": "development",
+		//   "station": "Plamondon",
+		//   "line": "Orange",
+		//   "directions": [
+		//     {
+		//       "destination": "Montmorency",
+		//       "arrivals": [
+		//         "2026-10-28T12:04:00-04:00",
+		//         "2026-10-28T12:09:00-04:00",
+		//         "2026-10-28T12:14:00-04:00"
+		//       ]
+		//     },
+		//     {
+		//       "destination": "Côte-Vertu",
+		//       "arrivals": [
+		//         "2026-10-28T12:02:00-04:00",
+		//         "2026-10-28T12:07:00-04:00"
+		//       ]
+		//     }
+		//   ]
+		// }
+
+		defer response.Body.Close()
+
+		// struct for json response
+		var result struct {
+			Source            string   `json:"source"`
+			Station           string   `json:"station"`
+			Line              string   `json:"line"`
+			SelectionRequired bool     `json:"selection_required"`
+			AvailableLines    []string `json:"available_lines"`
+			Message           string   `json:"message"`
+			Directions        []struct {
+				Destination string      `json:"destination"`
+				Arrivals    []time.Time `json:"arrivals"`
+				Message     string      `json:"message"`
+			} `json:"directions"`
+		}
+
+		// read arrivals response and unmarshal
+		responseBody, err := io.ReadAll(response.Body)
+		if err != nil {
+			return fmt.Errorf("Failed to read arrivals response: %w", err)
+		}
+
+		if err := json.Unmarshal(responseBody, &result); err != nil {
+			return fmt.Errorf("Failed to unmarshal arrivals response: %w", err)
+		}
+
+		if response.StatusCode != http.StatusOK {
+			if result.Message != "" {
+				return fmt.Errorf("Server error (%s): %s", response.Status, result.Message)
+			}
+			return fmt.Errorf("Server returned unexpected status: %s", response.Status)
+		}
+
+		// formatted output for arrivals
+		fmt.Printf("\nArrivals for %s (%s line)\n", result.Station, result.Line)
+		fmt.Printf("Source: %s\n\n", result.Source)
+
+		for _, direction := range result.Directions {
+			fmt.Printf("Towards %s:\n", direction.Destination)
+
+			if len(direction.Arrivals) == 0 {
+				if direction.Message != "" {
+					fmt.Printf("  %s\n", direction.Message)
+				} else {
+					fmt.Println("  No arrivals available")
+				}
+				fmt.Println()
+				continue
+			}
+
+			// print arrival times
+			for _, arrival := range direction.Arrivals {
+				fmt.Printf("  %s\n", arrival.Format("15:04"))
+			}
+			fmt.Println()
 		}
 
 	default:

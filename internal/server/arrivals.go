@@ -3,6 +3,7 @@ package server
 import (
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 	"sort"
 	"strconv"
@@ -62,12 +63,14 @@ func arrivalsHandler(data *ArrivalData) http.HandlerFunc {
 			writeJSONError(w, errScheduleUnavailable.Error(), http.StatusServiceUnavailable)
 			return
 		}
+		log.Println("Sucessfully retrieved arrival times data")
 
 		query := r.URL.Query()
 		selection, err := selectStationLine(
 			data.Stations, data.Lines, query.Get("station"), query.Get("line"),
 		)
 		if err != nil {
+			log.Printf("Could not retrieve information for station %s on line %s. Error: %s", query.Get("station"), query.Get("line"), err)
 			writeJSONError(w, err.Error(), http.StatusBadRequest)
 			return
 		}

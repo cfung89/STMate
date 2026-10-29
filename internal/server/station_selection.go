@@ -2,6 +2,7 @@ package server
 
 import (
 	"errors"
+	"log"
 	"strings"
 
 	"github.com/cfung89/stmate/internal/db"
@@ -18,8 +19,11 @@ type stationSelection struct {
 // A nil Line with no error means the user must choose from AvailableLines.
 // Line.Stations defines membership, including stations served by multiple lines.
 func selectStationLine(stations *db.StationStore, lines *db.LineStore, stationName, lineName string) (stationSelection, error) {
+	log.Printf("Arrival Times Request for station %s at line %s", stationName, lineName)
 	station, ok := stations.GetByName(strings.TrimSpace(stationName))
-	if !ok {
+	log.Printf("Station lookup: requested=%q found=%t station=%+v",
+		stationName, ok, station)
+	if !ok || station.Name == "" {
 		return stationSelection{}, errors.New("Unknown station")
 	}
 	available := lines.GetByStationID(station.ID)

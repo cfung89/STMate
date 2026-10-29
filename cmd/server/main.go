@@ -50,6 +50,7 @@ func run() error {
 	}
 
 	if fixturePath != "" {
+		log.Printf("Detected STMATE_ARRIVALS_FIXTURE: %s", fixturePath)
 		if fixedNow == "" {
 			return fmt.Errorf("development arrivals require STMATE_ARRIVALS_NOW")
 		}
@@ -68,6 +69,7 @@ func run() error {
 		if err != nil {
 			return err
 		}
+		log.Printf("STMATE_ARRIVALS_FIXTURE: %s", fixturePath)
 		arrivals.Now = func() time.Time { return now }
 		log.Printf("DEVELOPMENT arrivals: file=%s clock=%s", fixturePath, fixedNow)
 	} else {
