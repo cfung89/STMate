@@ -10,6 +10,7 @@ import (
 
 	"github.com/cfung89/stmate/internal/db"
 	"github.com/cfung89/stmate/internal/server"
+	"github.com/cfung89/stmate/internal/stmapi"
 )
 
 const PURGE_INTERVAL = 15 * time.Minute
@@ -79,7 +80,7 @@ func run() error {
 	// Start server
 	srv := &http.Server{
 		Addr:              ":8080",
-		Handler:           server.New(user_store, session_store, arrivals),
+		Handler:           server.NewWithMetroStatus(user_store, session_store, stmapi.GetMetroLineStatuses, arrivals),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	log.Printf("STMate server listening on %s", srv.Addr)
