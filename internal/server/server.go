@@ -24,6 +24,7 @@ func NewWithMetroStatus(users *db.UserStore, sessions *db.SessionStore, read Met
 	mux.HandleFunc("GET /arrivals", requireLogin(sessions, arrivalsHandler(data)))
 	mux.HandleFunc("GET /metro/status", metroStatusHandler(read))
 	mux.HandleFunc("GET /metro/status/{line}", metroStatusHandler(read))
+	mux.HandleFunc("GET /accessibility", requireLogin(sessions, accessibilityHandler("data/stm_station_accessibility.csv")))
 	return mux
 }
 
