@@ -18,6 +18,7 @@ func New(users *db.UserStore, sessions *db.SessionStore, arrivals ...*ArrivalDat
 	mux.HandleFunc("POST /login", loginHandler(users, sessions))
 	mux.HandleFunc("POST /logout", logoutHandler(sessions))
 	mux.HandleFunc("GET /arrivals", requireLogin(sessions, arrivalsHandler(data)))
+	mux.HandleFunc("GET /accessibility", requireLogin(sessions, accessibilityHandler("data/stm_station_accessibility.csv")))
 	return mux
 }
 
