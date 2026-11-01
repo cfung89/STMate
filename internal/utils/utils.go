@@ -4,9 +4,14 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 )
 
 func WriteFile(filePath string, data []byte) error {
+	if err := os.MkdirAll(filepath.Dir(filePath), 0755); err != nil {
+		return err
+	}
+
 	tempFile := filePath + ".tmp"
 	if err := os.WriteFile(tempFile, data, 0644); err != nil {
 		return err
@@ -25,4 +30,8 @@ func CheckRequiredFlags(cmd *flag.FlagSet, requiredFlags []string) error {
 		}
 	}
 	return nil
+}
+
+func GetAPIKey() (string, error) {
+	return getEnvVar("STMATE_API_KEY")
 }

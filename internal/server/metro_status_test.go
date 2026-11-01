@@ -8,20 +8,20 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/cfung89/stmate/internal/stmapi"
+	"github.com/cfung89/stmate/internal/stm"
 )
 
 func TestMetroStatusEndpoints(t *testing.T) {
 	start := int64(14220)
 	end := int64(23422)
-	statuses := []stmapi.MetroLineStatus{
+	statuses := []stm.MetroLineStatus{
 		{Line: "green", Status: "Normal"},
 		{Line: "yellow", Status: "Delay", Cause: json.RawMessage(`"technical problem"`),
 			Effect: json.RawMessage(`"no service"`), Start: &start, End: &end},
 		{Line: "orange", Status: "Normal"},
 		{Line: "blue", Status: "Normal"},
 	}
-	read := func() ([]stmapi.MetroLineStatus, error) { return statuses, nil }
+	read := func() ([]stm.MetroLineStatus, error) { return statuses, nil }
 	handler := NewWithMetroStatus(nil, nil, read)
 	for _, path := range []string{"/metro/status", "/metro/status/green", "/metro/status/yellow", "/metro/status/BLUE"} {
 		t.Run(path, func(t *testing.T) {
@@ -51,15 +51,15 @@ func TestMetroStatusEndpointErrors(t *testing.T) {
 		code    int
 		message string
 	}{
-		{"unknown line", "/metro/status/pink", func() ([]stmapi.MetroLineStatus, error) {
+		{"unknown line", "/metro/status/pink", func() ([]stm.MetroLineStatus, error) {
 			t.Fatal("STM called for unknown line")
 			return nil, nil
 		}, http.StatusBadRequest, "Unknown metro line."},
 		{"missing source", "/metro/status", nil, http.StatusServiceUnavailable, "Metro line status information unavailable."},
-		{"upstream failure", "/metro/status/green", func() ([]stmapi.MetroLineStatus, error) {
+		{"upstream failure", "/metro/status/green", func() ([]stm.MetroLineStatus, error) {
 			return nil, errors.New("private upstream error")
 		}, http.StatusServiceUnavailable, "Metro line status information unavailable."},
-		{"empty feed", "/metro/status", func() ([]stmapi.MetroLineStatus, error) {
+		{"empty feed", "/metro/status", func() ([]stm.MetroLineStatus, error) {
 			return nil, nil
 		}, http.StatusServiceUnavailable, "Metro line status information unavailable."},
 	} {

@@ -28,6 +28,15 @@ func mustRead(t *testing.T, path string) string {
 	return string(b)
 }
 
+func assertExists(t *testing.T, path string) {
+	t.Helper()
+	if _, err := os.Stat(path); os.IsNotExist(err) {
+		t.Fatalf("expected path to exist: %s", path)
+	} else if err != nil {
+		t.Fatalf("failed to check path %s: %v", path, err)
+	}
+}
+
 func assertNotExists(t *testing.T, path string) {
 	t.Helper()
 	if _, err := os.Stat(path); !os.IsNotExist(err) {
@@ -140,16 +149,20 @@ func TestWriteTokenFile_OverwritesStaleTempFile(t *testing.T) {
 	assertNotExists(t, path+".tmp")
 }
 
-func TestWriteTokenFile_MissingDirectoryReturnsError(t *testing.T) {
+func TestWriteTokenFile_AutoCreatesParentDirectory(t *testing.T) {
 	t.Parallel()
+
+	// A nested path where "does-not-exist" folder is not created beforehand
 	path := filepath.Join(t.TempDir(), "does-not-exist", "token.json")
 
-	if err := writeToken(path, map[string]string{"token": "t"}); err == nil {
-		t.Fatal("expected an error when the parent directory doesn't exist")
+	// Call writeToken — it should now succeed by auto-creating the directory
+	err := writeToken(path, map[string]string{"token": "my-secret-token"})
+	if err != nil {
+		t.Fatalf("expected no error when auto-creating parent directory, got: %v", err)
 	}
 
-	assertNotExists(t, path)
-	assertNotExists(t, path+".tmp")
+	// Verify that the file was actually written successfully
+	assertExists(t, path)
 }
 
 // If the temp-file write fails, the existing token must be left untouched.

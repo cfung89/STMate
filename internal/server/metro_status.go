@@ -5,10 +5,10 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/cfung89/stmate/internal/stmapi"
+	"github.com/cfung89/stmate/internal/stm"
 )
 
-type MetroStatusReader func() ([]stmapi.MetroLineStatus, error)
+type MetroStatusReader func() ([]stm.MetroLineStatus, error)
 
 func metroStatusHandler(read MetroStatusReader) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {

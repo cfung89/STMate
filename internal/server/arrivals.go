@@ -12,7 +12,7 @@ import (
 
 	"github.com/cfung89/stmate/internal/db"
 	"github.com/cfung89/stmate/internal/model"
-	"github.com/cfung89/stmate/internal/stmapi"
+	"github.com/cfung89/stmate/internal/stm"
 )
 
 var errScheduleUnavailable = errors.New("Schedule information unavailable")
@@ -38,7 +38,7 @@ type ArrivalData struct {
 	Coverage model.ServicePeriod
 	Source   string
 	Now      func() time.Time
-	Read     func(string, string, time.Time) ([]stmapi.ScheduledArrival, error)
+	Read     func(string, string, time.Time) ([]stm.ScheduledArrival, error)
 }
 
 type directionResponse struct {

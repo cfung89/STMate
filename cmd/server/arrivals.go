@@ -9,13 +9,13 @@ import (
 	"github.com/cfung89/stmate/internal/db"
 	"github.com/cfung89/stmate/internal/model"
 	"github.com/cfung89/stmate/internal/server"
-	"github.com/cfung89/stmate/internal/stmapi"
+	"github.com/cfung89/stmate/internal/stm"
 	"github.com/google/uuid"
 )
 
 type developmentService struct {
 	server.ArrivalService
-	Arrivals map[string][]stmapi.ScheduledArrival `json:"arrivals"`
+	Arrivals map[string][]stm.ScheduledArrival `json:"arrivals"`
 }
 
 type developmentArrivals struct {
@@ -76,7 +76,7 @@ func loadDevelopmentArrivals(path, storeDir string) (*server.ArrivalData, error)
 		}
 	}
 
-	data.Read = func(station, line string, date time.Time) ([]stmapi.ScheduledArrival, error) {
+	data.Read = func(station, line string, date time.Time) ([]stm.ScheduledArrival, error) {
 		for _, service := range fixture.Services {
 			if service.Station != station || service.Line != line {
 				continue

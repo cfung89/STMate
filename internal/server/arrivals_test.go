@@ -12,7 +12,7 @@ import (
 
 	"github.com/cfung89/stmate/internal/db"
 	"github.com/cfung89/stmate/internal/model"
-	"github.com/cfung89/stmate/internal/stmapi"
+	"github.com/cfung89/stmate/internal/stm"
 )
 
 func arrivalTestTime(t *testing.T, value string) time.Time {
@@ -54,8 +54,8 @@ func arrivalTestData(t *testing.T) *ArrivalData {
 		},
 	}
 	data.Now = func() time.Time { return arrivalTestTime(t, "2026-10-05T10:00:00-04:00") }
-	data.Read = func(station, line string, date time.Time) ([]stmapi.ScheduledArrival, error) {
-		return []stmapi.ScheduledArrival{
+	data.Read = func(station, line string, date time.Time) ([]stm.ScheduledArrival, error) {
+		return []stm.ScheduledArrival{
 			{Time: "10:02:00", Line: "green", Destination: "Angrignon"},
 			{Time: "10:00:00", Line: "green", Destination: "Honoré-Beaugrand"},
 			{Time: "10:03:00", Line: "yellow", Destination: "Longueuil-Université-de-Sherbrooke"},
@@ -147,14 +147,14 @@ func TestNextArrivals(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			data := arrivalTestData(t)
-			data.Read = func(station, line string, date time.Time) ([]stmapi.ScheduledArrival, error) {
+			data.Read = func(station, line string, date time.Time) ([]stm.ScheduledArrival, error) {
 				if station != "Station A" || line != "green" || date.Format("20060102") != "20261005" {
 					t.Fatalf("Wrong source request: %s, %s, %s", station, line, date)
 				}
-				var arrivals []stmapi.ScheduledArrival
+				var arrivals []stm.ScheduledArrival
 				for i, destination := range data.Services[0].Destinations {
 					for _, value := range tc.arrivals[i] {
-						arrivals = append(arrivals, stmapi.ScheduledArrival{
+						arrivals = append(arrivals, stm.ScheduledArrival{
 							Time: value, Line: "green", Destination: destination,
 						})
 					}
@@ -288,11 +288,11 @@ func TestArrivalsUnavailable(t *testing.T) {
 		{"missing destination", func(data *ArrivalData) { data.Services[0].Destinations[1] = "" }},
 		{"outside coverage", func(data *ArrivalData) { data.Coverage.EndTime = data.Now() }},
 		{"source failure", func(data *ArrivalData) {
-			data.Read = func(string, string, time.Time) ([]stmapi.ScheduledArrival, error) { return nil, os.ErrNotExist }
+			data.Read = func(string, string, time.Time) ([]stm.ScheduledArrival, error) { return nil, os.ErrNotExist }
 		}},
 		{"invalid time", func(data *ArrivalData) {
-			data.Read = func(string, string, time.Time) ([]stmapi.ScheduledArrival, error) {
-				return []stmapi.ScheduledArrival{{Time: "10:60:00", Line: "green", Destination: "Angrignon"}}, nil
+			data.Read = func(string, string, time.Time) ([]stm.ScheduledArrival, error) {
+				return []stm.ScheduledArrival{{Time: "10:60:00", Line: "green", Destination: "Angrignon"}}, nil
 			}
 		}},
 	}

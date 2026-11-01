@@ -11,7 +11,7 @@ import (
 
 	"github.com/cfung89/stmate/internal/db"
 	"github.com/cfung89/stmate/internal/server"
-	"github.com/cfung89/stmate/internal/stmapi"
+	"github.com/cfung89/stmate/internal/stm"
 	"github.com/cfung89/stmate/internal/utils"
 )
 
@@ -88,7 +88,7 @@ func run(isTestMode bool) error {
 	// Start server
 	srv := &http.Server{
 		Addr:              fmt.Sprintf(":%d", utils.PORT),
-		Handler:           server.NewWithMetroStatus(user_store, session_store, stmapi.GetMetroLineStatuses, arrivals),
+		Handler:           server.NewWithMetroStatus(user_store, session_store, stm.GetMetroLineStatuses, arrivals),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	log.Printf("STMate server listening on port %d", utils.PORT)

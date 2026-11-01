@@ -13,6 +13,15 @@ type sampleUser struct {
 	Username string `json:"username"`
 }
 
+func assertExists(t *testing.T, path string) {
+	t.Helper()
+	if _, err := os.Stat(path); os.IsNotExist(err) {
+		t.Fatalf("expected path to exist: %s", path)
+	} else if err != nil {
+		t.Fatalf("failed to check path %s: %v", path, err)
+	}
+}
+
 func TestReadDB(t *testing.T) {
 	t.Run("returns zero value when file does not exist", func(t *testing.T) {
 		tempDir := t.TempDir()
@@ -158,13 +167,16 @@ func TestWriteDB(t *testing.T) {
 		}
 	})
 
-	t.Run("returns error on invalid path", func(t *testing.T) {
-		invalidPath := filepath.Join("a", "b", "test.json")
+	t.Run("successfully auto-creates parent directories", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		invalidPath := filepath.Join(tmpDir, "a", "b", "test.json")
 
 		err := writeDB(invalidPath, map[string]string{"key": "val"})
-		if err == nil {
-			t.Fatal("Expected: error writing to non-existent directory. | Actual: 'nil'")
+		if err != nil {
+			t.Fatalf("Expected no error when auto-creating directories, got: %v", err)
 		}
+
+		assertExists(t, invalidPath)
 	})
 }
 
