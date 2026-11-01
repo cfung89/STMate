@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"log"
 	"net/http"
@@ -11,33 +12,40 @@ import (
 	"github.com/cfung89/stmate/internal/db"
 	"github.com/cfung89/stmate/internal/server"
 	"github.com/cfung89/stmate/internal/stmapi"
+	"github.com/cfung89/stmate/internal/utils"
 )
 
 const PURGE_INTERVAL = 15 * time.Minute
 
+const DB_DIR = "db"
+
 func main() {
-	if err := run(); err != nil {
+	testPtr := flag.Bool("test", false, "Run server with test data.")
+	flag.Parse()
+
+	if err := run(*testPtr); err != nil {
 		log.Fatal(err)
 	}
 }
 
-func run() error {
+func run(isTestMode bool) error {
 	if err := os.MkdirAll("db", 0755); err != nil {
 		return err
 	}
 
-	// Start DB stores
-	user_store, userErr := db.NewUserStore("db/users.json")
-	if userErr != nil {
-		return userErr
+	// Start User store DB
+	user_store, err := db.NewUserStore(fmt.Sprintf("%s/users.json", DB_DIR))
+	if err != nil {
+		return err
 	}
 
-	session_store, sessionErr := db.NewSessionStore("db/sessions.json")
-	if sessionErr != nil {
-		return sessionErr
+	// Start Session store DB
+	session_store, err := db.NewSessionStore(fmt.Sprintf("%s/sessions.json", DB_DIR))
+	if err != nil {
+		return err
 	}
 
-	// Start Session janitor
+	// Start session janitor
 	ctx := context.Background()
 	ctxWithCancel, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -79,10 +87,10 @@ func run() error {
 
 	// Start server
 	srv := &http.Server{
-		Addr:              ":8080",
+		Addr:              fmt.Sprintf(":%d", utils.PORT),
 		Handler:           server.NewWithMetroStatus(user_store, session_store, stmapi.GetMetroLineStatuses, arrivals),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
-	log.Printf("STMate server listening on %s", srv.Addr)
+	log.Printf("STMate server listening on port %d", utils.PORT)
 	return srv.ListenAndServe()
 }

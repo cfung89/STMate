@@ -14,6 +14,9 @@ test: fmt
 testv: fmt
 	go test -v -race ./...
 
+testf:
+	go test -v ./features/...
+
 fmt:
 	go fmt ./...
 
