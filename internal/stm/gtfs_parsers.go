@@ -7,17 +7,19 @@ import (
 	"io"
 	"strconv"
 	"strings"
+
+	"github.com/cfung89/stmate/internal/utils"
 )
 
 // parseRoute parses a single row of routes.txt
 func parseRoute(schedule *Schedule, metroRoutes map[string]bool) func(map[string]int, []string) error {
 	return func(header map[string]int, row []string) error {
-		if get(row, header, "route_type") != "1" {
+		if utils.GetCSVCol(header, row, "route_type") != "1" {
 			return nil
 		}
-		id := get(row, header, "route_id")
+		id := utils.GetCSVCol(header, row, "route_id")
 		metroRoutes[id] = true
-		schedule.Routes[id] = Route{Name: get(row, header, "route_short_name")}
+		schedule.Routes[id] = Route{Name: utils.GetCSVCol(header, row, "route_short_name")}
 		return nil
 	}
 }
@@ -25,15 +27,15 @@ func parseRoute(schedule *Schedule, metroRoutes map[string]bool) func(map[string
 // parseTrip parses a single row of trips.txt
 func parseTrip(schedule *Schedule, metroRoutes map[string]bool) func(map[string]int, []string) error {
 	return func(header map[string]int, row []string) error {
-		routeID := get(row, header, "route_id")
+		routeID := utils.GetCSVCol(header, row, "route_id")
 		if !metroRoutes[routeID] {
 			return nil
 		}
-		id := get(row, header, "trip_id")
+		id := utils.GetCSVCol(header, row, "trip_id")
 		schedule.Trips[id] = Trip{
 			RouteID:     routeID,
-			ServiceID:   get(row, header, "service_id"),
-			Destination: get(row, header, "trip_headsign"),
+			ServiceID:   utils.GetCSVCol(header, row, "service_id"),
+			Destination: utils.GetCSVCol(header, row, "trip_headsign"),
 		}
 		return nil
 	}
@@ -42,18 +44,18 @@ func parseTrip(schedule *Schedule, metroRoutes map[string]bool) func(map[string]
 // parseCalendar parses a single row of calendar.txt
 func parseCalendar(schedule *Schedule) func(map[string]int, []string) error {
 	return func(header map[string]int, row []string) error {
-		serviceID := get(row, header, "service_id")
+		serviceID := utils.GetCSVCol(header, row, "service_id")
 		days := [7]bool{}
 		for i, day := range []string{
 			"monday", "tuesday", "wednesday", "thursday",
 			"friday", "saturday", "sunday",
 		} {
-			days[i] = get(row, header, day) == "1"
+			days[i] = utils.GetCSVCol(header, row, day) == "1"
 		}
 		schedule.Calendars[serviceID] = calendar{
 			Days:      days,
-			StartDate: get(row, header, "start_date"),
-			EndDate:   get(row, header, "end_date"),
+			StartDate: utils.GetCSVCol(header, row, "start_date"),
+			EndDate:   utils.GetCSVCol(header, row, "end_date"),
 		}
 		return nil
 	}
@@ -62,10 +64,10 @@ func parseCalendar(schedule *Schedule) func(map[string]int, []string) error {
 // parseCalendarDate parses a single row of calendar_dates.txt
 func parseCalendarDate(schedule *Schedule) func(map[string]int, []string) error {
 	return func(header map[string]int, row []string) error {
-		serviceID := get(row, header, "service_id")
-		date := get(row, header, "date")
+		serviceID := utils.GetCSVCol(header, row, "service_id")
+		date := utils.GetCSVCol(header, row, "date")
 
-		exception, err := strconv.Atoi(get(row, header, "exception_type"))
+		exception, err := strconv.Atoi(utils.GetCSVCol(header, row, "exception_type"))
 		if err != nil {
 			return err
 		}
@@ -81,14 +83,14 @@ func parseCalendarDate(schedule *Schedule) func(map[string]int, []string) error 
 // parseStopTime parses a single row of stop_times.txt
 func parseStopTime(schedule *Schedule) func(map[string]int, []string) error {
 	return func(header map[string]int, row []string) error {
-		tripID := get(row, header, "trip_id")
+		tripID := utils.GetCSVCol(header, row, "trip_id")
 		if _, exists := schedule.Trips[tripID]; !exists {
 			return nil
 		}
 		schedule.StopTimes = append(schedule.StopTimes, stopTime{
-			StopID: get(row, header, "stop_id"),
+			StopID: utils.GetCSVCol(header, row, "stop_id"),
 			TripID: tripID,
-			Time:   get(row, header, "arrival_time"),
+			Time:   utils.GetCSVCol(header, row, "arrival_time"),
 		})
 		return nil
 	}
@@ -97,12 +99,12 @@ func parseStopTime(schedule *Schedule) func(map[string]int, []string) error {
 // parseStation parses a single row of stops.txt
 func parseStop(schedule *Schedule, metroStops map[string]bool) func(map[string]int, []string) error {
 	return func(header map[string]int, row []string) error {
-		id := get(row, header, "stop_id")
+		id := utils.GetCSVCol(header, row, "stop_id")
 		if !metroStops[id] {
 			return nil
 		}
 		schedule.Stations[id] = Station{
-			Name: get(row, header, "stop_name"),
+			Name: utils.GetCSVCol(header, row, "stop_name"),
 		}
 		return nil
 	}
@@ -155,12 +157,4 @@ func readCSV(zr *zip.Reader, filename string, process func(map[string]int, []str
 			return err
 		}
 	}
-}
-
-func get(row []string, header map[string]int, column string) string {
-	index, ok := header[column]
-	if !ok || index >= len(row) {
-		return ""
-	}
-	return strings.TrimSpace(row[index])
 }

@@ -3,15 +3,45 @@ package stm
 import (
 	"archive/zip"
 	"bytes"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"time"
+
+	"github.com/cfung89/stmate/internal/utils"
 )
 
 const gtfsURL = "https://www.stm.info/sites/default/files/gtfs/gtfs_stm.zip"
 
-func GetDataset() (*Schedule, error) {
+func GetSchedule(filePath string) (*Schedule, error) {
+	data, err := os.ReadFile(filePath)
+	if errors.Is(err, os.ErrNotExist) {
+		schedule, err := downloadSchedule() // (or whatever your download function is named)
+		if err != nil {
+			return nil, err
+		}
+		data, err = json.MarshalIndent(schedule, "", "  ")
+		if err != nil {
+			return nil, fmt.Errorf("Failed to marshal Schedule struct: %w", err)
+		}
+		return schedule, utils.WriteFile(filePath, data)
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	var schedule Schedule
+	if err := json.Unmarshal(data, &schedule); err != nil {
+		return nil, fmt.Errorf("Unable to unmarshal response: %w", err)
+	}
+
+	return &schedule, nil
+}
+
+func downloadSchedule() (*Schedule, error) {
 	client := http.Client{Timeout: 2 * time.Minute}
 	resp, err := client.Get(gtfsURL)
 	if err != nil {
@@ -26,13 +56,13 @@ func GetDataset() (*Schedule, error) {
 	// read zip file into bytes in memory
 	zipData, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read zip body: %w", err)
+		return nil, fmt.Errorf("Failed to read zip body: %w", err)
 	}
 
 	// Create zip reader directly from memory bytes
 	zipReader, err := zip.NewReader(bytes.NewReader(zipData), int64(len(zipData)))
 	if err != nil {
-		return nil, fmt.Errorf("failed to parse zip archive: %w", err)
+		return nil, fmt.Errorf("Failed to parse zip archive: %w", err)
 	}
 
 	// Load schedule from zip data

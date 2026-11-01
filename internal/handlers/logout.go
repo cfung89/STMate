@@ -1,4 +1,4 @@
-package server
+package handlers
 
 import (
 	"encoding/json"
@@ -9,7 +9,7 @@ import (
 	"github.com/cfung89/stmate/internal/model"
 )
 
-func logoutHandler(s *db.SessionStore) http.HandlerFunc {
+func LogoutHandler(s *db.SessionStore) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var input struct{ Token string }
 		r.Body = http.MaxBytesReader(w, r.Body, 4096)

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 func WriteFile(filePath string, data []byte) error {
@@ -34,4 +35,12 @@ func CheckRequiredFlags(cmd *flag.FlagSet, requiredFlags []string) error {
 
 func GetAPIKey() (string, error) {
 	return getEnvVar("STMATE_API_KEY")
+}
+
+func GetCSVCol(header map[string]int, row []string, column string) string {
+	index, ok := header[column]
+	if !ok || index >= len(row) {
+		return ""
+	}
+	return strings.TrimSpace(row[index])
 }

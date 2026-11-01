@@ -40,12 +40,12 @@ type calendar struct {
 }
 
 type Schedule struct {
-	Stations   map[string]Station
-	Routes     map[string]Route
-	Trips      map[string]Trip
-	StopTimes  []stopTime
-	Calendars  map[string]calendar
-	Exceptions map[string]map[string]int
+	Stations   map[string]Station        `json:"stations"`
+	Routes     map[string]Route          `json:"routes"`
+	Trips      map[string]Trip           `json:"trips"`
+	StopTimes  []stopTime                `json:"stop_times"`
+	Calendars  map[string]calendar       `json:"calendars"`
+	Exceptions map[string]map[string]int `json:"exceptions"`
 }
 
 func (schedule *Schedule) GetArrivalsOnDate(stationName string, date time.Time) ([]ScheduledArrival, error) {

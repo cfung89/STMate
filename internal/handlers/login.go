@@ -1,4 +1,4 @@
-package server
+package handlers
 
 import (
 	"encoding/json"
@@ -11,7 +11,7 @@ import (
 	"github.com/cfung89/stmate/internal/db"
 )
 
-func loginHandler(users *db.UserStore, sessions *db.SessionStore) http.HandlerFunc {
+func LoginHandler(users *db.UserStore, sessions *db.SessionStore) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var input struct{ Email, Password string }
 		r.Body = http.MaxBytesReader(w, r.Body, 4096)

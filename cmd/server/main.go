@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/cfung89/stmate/internal/db"
@@ -15,9 +16,10 @@ import (
 	"github.com/cfung89/stmate/internal/utils"
 )
 
-const PURGE_INTERVAL = 15 * time.Minute
-
-const DB_DIR = "db"
+const (
+	DB_DIR         = "db"
+	PURGE_INTERVAL = 15 * time.Minute
+)
 
 func main() {
 	testPtr := flag.Bool("test", false, "Run server with test data.")
@@ -34,13 +36,25 @@ func run(isTestMode bool) error {
 	}
 
 	// Start User store DB
-	user_store, err := db.NewUserStore(fmt.Sprintf("%s/users.json", DB_DIR))
+	var userPath string
+	if isTestMode {
+		userPath = filepath.Join(DB_DIR, "users_test.json")
+	} else {
+		userPath = filepath.Join(DB_DIR, "users.json")
+	}
+	userStore, err := db.NewUserStore(userPath)
 	if err != nil {
 		return err
 	}
 
 	// Start Session store DB
-	session_store, err := db.NewSessionStore(fmt.Sprintf("%s/sessions.json", DB_DIR))
+	var sessionPath string
+	if isTestMode {
+		sessionPath = filepath.Join(DB_DIR, "sessions_test.json")
+	} else {
+		sessionPath = filepath.Join(DB_DIR, "sessions.json")
+	}
+	sessionStore, err := db.NewSessionStore(sessionPath)
 	if err != nil {
 		return err
 	}
@@ -49,46 +63,34 @@ func run(isTestMode bool) error {
 	ctx := context.Background()
 	ctxWithCancel, cancel := context.WithCancel(ctx)
 	defer cancel()
-	session_store.StartJanitor(ctxWithCancel, PURGE_INTERVAL)
+	sessionStore.StartJanitor(ctxWithCancel, PURGE_INTERVAL)
 
-	var arrivals *server.ArrivalData
-	fixturePath := os.Getenv("STMATE_ARRIVALS_FIXTURE")
-	fixedNow := os.Getenv("STMATE_ARRIVALS_NOW")
-	if fixedNow != "" && fixturePath == "" {
-		return fmt.Errorf("STMATE_ARRIVALS_NOW requires STMATE_ARRIVALS_FIXTURE")
+	// Get Schedule from DB
+	schedule, err := stm.GetSchedule(fmt.Sprintf("%s/schedule.json", DB_DIR))
+	if err != nil {
+		return err
 	}
 
-	if fixturePath != "" {
-		log.Printf("Detected STMATE_ARRIVALS_FIXTURE: %s", fixturePath)
-		if fixedNow == "" {
-			return fmt.Errorf("development arrivals require STMATE_ARRIVALS_NOW")
-		}
-		now, err := time.Parse(time.RFC3339, fixedNow)
-		if err != nil {
-			return err
-		}
-
-		directory, err := os.MkdirTemp("", "stmate-arrivals-")
-		if err != nil {
-			return err
-		}
-		defer os.RemoveAll(directory)
-
-		arrivals, err = loadDevelopmentArrivals(fixturePath, directory)
-		if err != nil {
-			return err
-		}
-		log.Printf("STMATE_ARRIVALS_FIXTURE: %s", fixturePath)
-		arrivals.Now = func() time.Time { return now }
-		log.Printf("DEVELOPMENT arrivals: file=%s clock=%s", fixturePath, fixedNow)
-	} else {
-		log.Print("Arrivals unavailable: live STM dependencies are not configured")
+	// Get AccessibilityMap from DB
+	accessibility, err := stm.GetAccessibilityMap(fmt.Sprintf("%s/schedule.json", DB_DIR))
+	if err != nil {
+		return err
 	}
+
+	// Create server handler
+	serverData := &server.ServerData{
+		UserStore:         userStore,
+		SessionStore:      sessionStore,
+		MetroStatusReader: stm.GetMetroLineStatuses,
+		Accessibility:     accessibility,
+		Schedule:          schedule,
+	}
+	handler := serverData.NewServer()
 
 	// Start server
 	srv := &http.Server{
 		Addr:              fmt.Sprintf(":%d", utils.PORT),
-		Handler:           server.NewWithMetroStatus(user_store, session_store, stm.GetMetroLineStatuses, arrivals),
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	log.Printf("STMate server listening on port %d", utils.PORT)

@@ -1,4 +1,4 @@
-package server
+package handlers
 
 import (
 	"encoding/json"
@@ -14,7 +14,7 @@ import (
 	"github.com/google/uuid"
 )
 
-func registerHandler(users *db.UserStore) http.HandlerFunc {
+func RegisterHandler(users *db.UserStore) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var input struct{ Name, Email, Password string }
 		r.Body = http.MaxBytesReader(w, r.Body, 4096)

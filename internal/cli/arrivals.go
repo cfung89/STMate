@@ -5,7 +5,10 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"text/tabwriter"
 
+	"github.com/cfung89/stmate/internal/handlers"
+	"github.com/cfung89/stmate/internal/stm"
 	"github.com/cfung89/stmate/internal/utils"
 )
 
@@ -19,9 +22,9 @@ func RunShow(client *Client) error {
 		return fmt.Errorf("Failed to parse flags: %w", err)
 	}
 
-	utils.CheckRequiredFlags(displayCmd, []string{"station", "direction"})
+	utils.CheckRequiredFlags(displayCmd, []string{"station"})
 
-	response, err := request[arrivalsResponse](
+	response, err := request[handlers.ArrivalsResponse](
 		client, http.MethodGet,
 		fmt.Sprintf("arrivals?station=%s&line=%s", *displayStation, *displayLine),
 		nil, true,
@@ -30,32 +33,72 @@ func RunShow(client *Client) error {
 		return err
 	}
 
-	message := response.Body.Message
 	if response.StatusCode != http.StatusOK {
-		return fmt.Errorf("%s", message)
+		return fmt.Errorf("%s", response.Body.Message)
 	}
 
 	// formatted output for arrivals
-	fmt.Printf("\nArrivals for %s (%s line)\nSource: %s\n\n", response.Body.Station, response.Body.Line, response.Body.Source)
-	for _, direction := range response.Body.Directions {
-		fmt.Printf("Towards %s:\n", direction.Destination)
-
-		if len(direction.Arrivals) == 0 {
-			if direction.Message != "" {
-				fmt.Printf("  %s\n", direction.Message)
-			} else {
-				fmt.Println("  No arrivals available")
-			}
-			fmt.Println()
-			continue
-		}
-
-		// print arrival times
-		for _, arrival := range direction.Arrivals {
-			fmt.Printf("  %s\n", arrival.Format("15:04"))
-		}
-		fmt.Println()
-	}
+	printArrivalTable(response.Body.Arrivals)
 
 	return nil
+}
+
+func printArrivalTable(arrivals []stm.ScheduledArrival) {
+	if len(arrivals) == 0 {
+		fmt.Println("No trains scheduled")
+		return
+	}
+
+	// Group arrival times by destination and preserve order of appearance
+	destMap := make(map[string][]string)
+	var destinations []string
+
+	for _, arr := range arrivals {
+		if _, exists := destMap[arr.Destination]; !exists {
+			destinations = append(destinations, arr.Destination)
+		}
+		destMap[arr.Destination] = append(destMap[arr.Destination], arr.Time)
+	}
+
+	// Find the maximum number of rows any single destination has (capped at 3)
+	maxRows := 0
+	for _, times := range destMap {
+		if len(times) > maxRows {
+			maxRows = len(times)
+		}
+	}
+	if maxRows > 3 {
+		maxRows = 3
+	}
+
+	// Initialize tabwriter
+	w := tabwriter.NewWriter(os.Stdout, 0, 0, 3, ' ', 0)
+
+	// Print header row
+	for i, dest := range destinations {
+		if i > 0 {
+			fmt.Fprint(w, "\t")
+		}
+		fmt.Fprint(w, dest)
+	}
+	fmt.Fprintln(w)
+
+	// Print rows
+	for r := 0; r < maxRows; r++ {
+		for i, dest := range destinations {
+			if i > 0 {
+				fmt.Fprint(w, "\t")
+			}
+
+			times := destMap[dest]
+			if r < len(times) {
+				fmt.Fprint(w, times[r])
+			} else {
+				fmt.Fprint(w, "")
+			}
+		}
+		fmt.Fprintln(w)
+	}
+
+	w.Flush()
 }
