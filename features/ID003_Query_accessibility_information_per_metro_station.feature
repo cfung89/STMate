@@ -54,7 +54,7 @@ Feature: Query accessibility information per metro station
 
   Scenario: Unauthorized user requests accessibility information for a station (Error Flow)
     Given user is not logged in to STMate
-    When user requests the accessibility information of the station "Berri-UQAM"
+    When the user requests the accessibility information of the station "Berri-UQAM"
     Then the error "Unauthorized request for unauthenticated user." shall be raised
 
   Scenario: User requests accessibility information for an unknown station (Error Flow)

@@ -107,7 +107,7 @@ func (tc *testContext) registerUser(name, email, password string) error {
 
 // Godog configuration
 
-func InitializeScenario(scenario *godog.ScenarioContext) {
+func InitializeAddUserScenario(scenario *godog.ScenarioContext) {
 	tc := &testContext{}
 
 	scenario.Step(`^a new user$`, tc.aNewUser)
