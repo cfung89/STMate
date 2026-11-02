@@ -1,4 +1,4 @@
-package stmapi
+package stm
 
 import (
 	"encoding/json"

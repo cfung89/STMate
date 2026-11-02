@@ -38,19 +38,27 @@ func (tc *loginTestContext) setup() error {
 		return err
 	}
 
-	users, err := db.NewUserStore(filepath.Join(dir, "users.json"))
+	userStore, err := db.NewUserStore(filepath.Join(dir, "users.json"))
 	if err != nil {
 		os.RemoveAll(dir)
 		return err
 	}
 
-	sessions, err := db.NewSessionStore(filepath.Join(dir, "sessions.json"))
+	sessionStore, err := db.NewSessionStore(filepath.Join(dir, "sessions.json"))
 	if err != nil {
 		os.RemoveAll(dir)
 		return err
 	}
 
-	tc.server = httptest.NewServer(server.New(users, sessions))
+	serverData := &server.ServerData{
+		UserStore:         userStore,
+		SessionStore:      sessionStore,
+		MetroStatusReader: nil,
+		Accessibility:     nil,
+		Schedule:          nil,
+	}
+
+	tc.server = httptest.NewServer(serverData.NewServer())
 	tc.tempDir = dir
 	tc.statusCode = 0
 	tc.response = ""
@@ -299,7 +307,7 @@ func (tc *loginTestContext) loginSucceedsWithMessage(
 
 	var result map[string]string
 	if err := json.Unmarshal([]byte(tc.response), &result); err != nil {
-		return fmt.Errorf("invalid JSON response: %w", err)
+		return err
 	}
 
 	if result["message"] != expectedMessage {
@@ -337,7 +345,7 @@ func (tc *loginTestContext) errorShallBeRaised(
 		var result map[string]string
 
 		if err := json.Unmarshal([]byte(tc.response), &result); err != nil {
-			return fmt.Errorf("invalid JSON error response: %w", err)
+			return err
 		}
 
 		if result["message"] != expectedError {

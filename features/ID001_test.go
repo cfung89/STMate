@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/cfung89/stmate/internal/db"
 	"github.com/cfung89/stmate/internal/server"
@@ -36,19 +37,27 @@ func (tc *testContext) setup() error {
 		return err
 	}
 
-	users, err := db.NewUserStore(filepath.Join(dir, "users.json"))
+	userStore, err := db.NewUserStore(filepath.Join(dir, "users.json"))
 	if err != nil {
 		os.RemoveAll(dir)
 		return err
 	}
 
-	sessions, err := db.NewSessionStore(filepath.Join(dir, "sessions.json"))
+	sessionStore, err := db.NewSessionStore(filepath.Join(dir, "sessions.json"))
 	if err != nil {
 		os.RemoveAll(dir)
 		return err
 	}
 
-	tc.server = httptest.NewServer(server.New(users, sessions))
+	serverData := &server.ServerData{
+		UserStore:         userStore,
+		SessionStore:      sessionStore,
+		MetroStatusReader: nil,
+		Accessibility:     nil,
+		Schedule:          nil,
+	}
+
+	tc.server = httptest.NewServer(serverData.NewServer())
 	tc.tempDir = dir
 	tc.statusCode = 0
 	tc.response = ""
@@ -125,7 +134,6 @@ func InitializeScenario(scenario *godog.ScenarioContext) {
 }
 
 // Registration steps
-
 func (tc *testContext) aNewUser() error {
 	return tc.setup()
 }
@@ -135,46 +143,34 @@ func (tc *testContext) attemptsToRegister(name, email, password string) error {
 }
 
 // Successful registration
-
 func (tc *testContext) registrationSucceedsWithMessage(message string) error {
 	if tc.statusCode != http.StatusCreated {
 		return fmt.Errorf("Expected status: %d, got: %d. Response: %s", http.StatusCreated, tc.statusCode, tc.response)
 	}
 
-	var result map[string]string
-	if err := json.Unmarshal([]byte(tc.response), &result); err != nil {
-		return fmt.Errorf("Invalid JSON response: %v", err)
-	}
-
-	if result["message"] != message {
-		return fmt.Errorf("Expected message: %s, got: %s", message, result["message"])
+	trimmed := strings.TrimSpace(tc.response)
+	if trimmed != message {
+		return fmt.Errorf("Expected message: %q, got: %q", message, trimmed)
 	}
 
 	return nil
 }
 
 func (tc *testContext) accountIsSuccessfullyCreated() error {
-	var result map[string]string
-	if err := json.Unmarshal([]byte(tc.response), &result); err != nil {
-		return fmt.Errorf("Invalid JSON response: %v", err)
+	msg := "Account created successfully!"
+	if tc.statusCode != http.StatusCreated {
+		return fmt.Errorf("Expected status %d, got: %d. Response: %s", http.StatusCreated, tc.statusCode, tc.response)
 	}
-
-	if result["name"] != tc.name {
-		return fmt.Errorf("Expected name: %s, got: %s", tc.name, result["name"])
+	trimmed := strings.TrimSpace(tc.response)
+	if trimmed != msg {
+		return fmt.Errorf("Expected success message: '%s', got: '%s'.", msg, trimmed)
 	}
-
-	if result["email"] != tc.email {
-		return fmt.Errorf("Expected email: %s, got: %s", tc.email, result["email"])
-	}
-
 	return nil
 }
 
 // Failed registration
-
 func (tc *testContext) errorShallBeRaised(expectedError string) error {
-
-	// If response is json
+	// If response is json (kept as a fallback if any other endpoints use json)
 	if tc.contentType == "application/json" {
 		var result map[string]string
 
@@ -189,9 +185,12 @@ func (tc *testContext) errorShallBeRaised(expectedError string) error {
 		return nil
 	}
 
-	// if response is plain text
-	if tc.response != expectedError+"\n" {
-		return fmt.Errorf("Expected error: %s, got: %s", expectedError, tc.response)
+	// Plain text check (allowing for optional trailing newline)
+	trimmedResponse := strings.TrimSpace(tc.response)
+	trimmedExpected := strings.TrimSpace(expectedError)
+
+	if trimmedResponse != trimmedExpected {
+		return fmt.Errorf("Expected error: %q, got: %q", trimmedExpected, trimmedResponse)
 	}
 
 	return nil
@@ -206,7 +205,6 @@ func (tc *testContext) accountIsNotCreated() error {
 }
 
 // Existing users setup
-
 func (tc *testContext) registeredUsersExist(users *godog.Table) error {
 	for i, row := range users.Rows {
 		if i == 0 {

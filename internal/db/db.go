@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+
+	"github.com/cfung89/stmate/internal/utils"
 )
 
 type DB interface {
@@ -35,10 +37,5 @@ func writeDB(filePath string, data any) error {
 	if err != nil {
 		return err
 	}
-
-	tempFile := filePath + ".tmp"
-	if err := os.WriteFile(tempFile, bytes, 0644); err != nil {
-		return err
-	}
-	return os.Rename(tempFile, filePath)
+	return utils.WriteFile(filePath, bytes)
 }

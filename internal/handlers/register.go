@@ -1,4 +1,4 @@
-package server
+package handlers
 
 import (
 	"encoding/json"
@@ -14,30 +14,30 @@ import (
 	"github.com/google/uuid"
 )
 
-func registerHandler(users *db.UserStore) http.HandlerFunc {
+func RegisterHandler(users *db.UserStore) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var input struct{ Name, Email, Password string }
 		r.Body = http.MaxBytesReader(w, r.Body, 4096)
 		decoder := json.NewDecoder(r.Body)
 		decoder.DisallowUnknownFields()
 		if err := decoder.Decode(&input); err != nil {
-			writeJSONError(w, "Invalid registration JSON.", http.StatusBadRequest)
+			http.Error(w, "Invalid registration JSON.", http.StatusBadRequest)
 			return
 		}
 		if err := decoder.Decode(&struct{}{}); err != io.EOF {
-			writeJSONError(w, "Invalid registration JSON.", http.StatusBadRequest)
+			http.Error(w, "Invalid registration JSON.", http.StatusBadRequest)
 			return
 		}
 		input.Name = strings.TrimSpace(input.Name)
 		input.Email = strings.ToLower(strings.TrimSpace(input.Email))
 		if input.Name == "" {
-			writeJSONError(w, "Name is required.", http.StatusBadRequest)
+			http.Error(w, "Name is required.", http.StatusBadRequest)
 			return
 		}
 		address, err := mail.ParseAddress(input.Email)
 		_, domain, _ := strings.Cut(input.Email, "@")
 		if err != nil || address.Address != input.Email || !strings.Contains(domain, ".") || strings.HasSuffix(domain, ".") {
-			writeJSONError(w, "Email is not valid. Please change your email.", http.StatusBadRequest)
+			http.Error(w, "Email is not valid. Please change your email.", http.StatusBadRequest)
 			return
 		}
 		if err := validatePassword(input.Password); err != nil {
@@ -46,7 +46,7 @@ func registerHandler(users *db.UserStore) http.HandlerFunc {
 		}
 		passwordHash, err := hashPassword(input.Password)
 		if err != nil {
-			writeJSONError(w, "Unable to create account.", http.StatusBadRequest)
+			http.Error(w, "Unable to create account.", http.StatusBadRequest)
 			return
 		}
 		user := model.User{
@@ -57,20 +57,16 @@ func registerHandler(users *db.UserStore) http.HandlerFunc {
 		}
 		if err := users.Add(user); err != nil {
 			if errors.Is(err, db.ErrEmailExists) {
-				writeJSONError(w, err.Error(), http.StatusBadRequest)
+				http.Error(w, err.Error(), http.StatusBadRequest)
 			} else {
-				writeJSONError(w, "Unable to create account.", http.StatusBadRequest)
+				http.Error(w, "Unable to create account.", http.StatusBadRequest)
 			}
 			return
 		}
-		w.Header().Set("Content-Type", "application/json")
+
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(map[string]string{
-			"id":      user.ID.String(),
-			"name":    user.Name,
-			"email":   user.Email,
-			"message": "Account created successfully!",
-		})
+		w.Write([]byte("Account created successfully!"))
 	}
 }
 

@@ -2,87 +2,114 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/cfung89/stmate/internal/db"
 	"github.com/cfung89/stmate/internal/server"
-	"github.com/cfung89/stmate/internal/stmapi"
+	"github.com/cfung89/stmate/internal/stm"
+	"github.com/cfung89/stmate/internal/utils"
 )
 
-const PURGE_INTERVAL = 15 * time.Minute
+const (
+	DB_DIR         = "db"
+	PURGE_INTERVAL = 15 * time.Minute
+)
 
 func main() {
-	if err := run(); err != nil {
+	testPtr := flag.Bool("test", false, "Run server with test data.")
+	timeStrPtr := flag.String("time", "", "Mock time for testing in HH:MM format (e.g., 08:30)")
+	flag.Parse()
+
+	if err := run(*testPtr, *timeStrPtr); err != nil {
 		log.Fatal(err)
 	}
 }
 
-func run() error {
+func run(isTestMode bool, mockTimeStr string) error {
 	if err := os.MkdirAll("db", 0755); err != nil {
 		return err
 	}
 
-	// Start DB stores
-	user_store, userErr := db.NewUserStore("db/users.json")
-	if userErr != nil {
-		return userErr
+	// Start User store DB
+	var userPath string
+	if isTestMode {
+		userPath = filepath.Join(DB_DIR, "users_test.json")
+	} else {
+		userPath = filepath.Join(DB_DIR, "users.json")
+	}
+	userStore, err := db.NewUserStore(userPath)
+	if err != nil {
+		return err
 	}
 
-	session_store, sessionErr := db.NewSessionStore("db/sessions.json")
-	if sessionErr != nil {
-		return sessionErr
+	// Start Session store DB
+	var sessionPath string
+	if isTestMode {
+		sessionPath = filepath.Join(DB_DIR, "sessions_test.json")
+	} else {
+		sessionPath = filepath.Join(DB_DIR, "sessions.json")
+	}
+	sessionStore, err := db.NewSessionStore(sessionPath)
+	if err != nil {
+		return err
 	}
 
-	// Start Session janitor
+	// Start session janitor
 	ctx := context.Background()
 	ctxWithCancel, cancel := context.WithCancel(ctx)
 	defer cancel()
-	session_store.StartJanitor(ctxWithCancel, PURGE_INTERVAL)
+	sessionStore.StartJanitor(ctxWithCancel, PURGE_INTERVAL)
 
-	var arrivals *server.ArrivalData
-	fixturePath := os.Getenv("STMATE_ARRIVALS_FIXTURE")
-	fixedNow := os.Getenv("STMATE_ARRIVALS_NOW")
-	if fixedNow != "" && fixturePath == "" {
-		return fmt.Errorf("STMATE_ARRIVALS_NOW requires STMATE_ARRIVALS_FIXTURE")
+	// Get Schedule from DB
+	schedule, err := stm.GetSchedule(filepath.Join(DB_DIR, "schedule.json"))
+	if err != nil {
+		return err
 	}
 
-	if fixturePath != "" {
-		log.Printf("Detected STMATE_ARRIVALS_FIXTURE: %s", fixturePath)
-		if fixedNow == "" {
-			return fmt.Errorf("development arrivals require STMATE_ARRIVALS_NOW")
-		}
-		now, err := time.Parse(time.RFC3339, fixedNow)
-		if err != nil {
-			return err
-		}
+	// Get AccessibilityMap from DB
+	accessibility, err := stm.GetAccessibilityMap(filepath.Join(DB_DIR, "accessibility.json"))
+	if err != nil {
+		return err
+	}
 
-		directory, err := os.MkdirTemp("", "stmate-arrivals-")
+	// Configure the mock time function if provided
+	var now func() time.Time
+	if isTestMode && mockTimeStr != "" {
+		parsedTime, err := time.Parse("15:04", mockTimeStr)
 		if err != nil {
-			return err
+			return fmt.Errorf("Invalid time format, expected HH:MM: %w", err)
 		}
-		defer os.RemoveAll(directory)
-
-		arrivals, err = loadDevelopmentArrivals(fixturePath, directory)
-		if err != nil {
-			return err
+		now = func() time.Time {
+			t := time.Now() // TODO: Set actual mock time
+			return time.Date(t.Year(), t.Month(), t.Day(), parsedTime.Hour(), parsedTime.Minute(), 0, 0, t.Location())
 		}
-		log.Printf("STMATE_ARRIVALS_FIXTURE: %s", fixturePath)
-		arrivals.Now = func() time.Time { return now }
-		log.Printf("DEVELOPMENT arrivals: file=%s clock=%s", fixturePath, fixedNow)
 	} else {
-		log.Print("Arrivals unavailable: live STM dependencies are not configured")
+		now = time.Now
 	}
+
+	// Create server handler
+	serverData := &server.ServerData{
+		UserStore:         userStore,
+		SessionStore:      sessionStore,
+		MetroStatusReader: stm.GetMetroLineStatuses,
+		Accessibility:     accessibility,
+		Schedule:          schedule,
+		Now:               now,
+	}
+	handler := serverData.NewServer()
 
 	// Start server
 	srv := &http.Server{
-		Addr:              ":8080",
-		Handler:           server.NewWithMetroStatus(user_store, session_store, stmapi.GetMetroLineStatuses, arrivals),
+		Addr:              fmt.Sprintf(":%d", utils.PORT),
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
-	log.Printf("STMate server listening on %s", srv.Addr)
+	log.Printf("STMate server listening on port %d", utils.PORT)
 	return srv.ListenAndServe()
 }

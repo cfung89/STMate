@@ -3,3 +3,4 @@ db/*.json
 .idea
 /data/gtfs/
 /stm_gtfs.zip
+.env
