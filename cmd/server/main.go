@@ -72,7 +72,7 @@ func run(isTestMode bool) error {
 	}
 
 	// Get AccessibilityMap from DB
-	accessibility, err := stm.GetAccessibilityMap(fmt.Sprintf("%s/schedule.json", DB_DIR))
+	accessibility, err := stm.GetAccessibilityMap(fmt.Sprintf("%s/accessibility.json", DB_DIR))
 	if err != nil {
 		return err
 	}

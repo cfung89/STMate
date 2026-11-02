@@ -35,7 +35,7 @@ func parseTrip(schedule *Schedule, metroRoutes map[string]bool) func(map[string]
 		schedule.Trips[id] = Trip{
 			RouteID:     routeID,
 			ServiceID:   utils.GetCSVCol(header, row, "service_id"),
-			Destination: utils.GetCSVCol(header, row, "trip_headsign"),
+			Destination: cleanName(utils.GetCSVCol(header, row, "trip_headsign")),
 		}
 		return nil
 	}
@@ -104,7 +104,7 @@ func parseStop(schedule *Schedule, metroStops map[string]bool) func(map[string]i
 			return nil
 		}
 		schedule.Stations[id] = Station{
-			Name: utils.GetCSVCol(header, row, "stop_name"),
+			Name: cleanName(utils.GetCSVCol(header, row, "stop_name")),
 		}
 		return nil
 	}
@@ -157,4 +157,10 @@ func readCSV(zr *zip.Reader, filename string, process func(map[string]int, []str
 			return err
 		}
 	}
+}
+
+func cleanName(name string) string {
+	name = strings.TrimPrefix(name, "Station ")
+	name = strings.TrimSuffix(name, " -Zone B")
+	return strings.TrimSpace(name)
 }

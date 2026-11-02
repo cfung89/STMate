@@ -76,11 +76,11 @@ func request[T any](c *Client, method, path string, payload any, authenticate bo
 	}
 
 	contentType := response.Header.Get("Content-Type")
-	var result T
 
+	var result T
 	if strings.Contains(contentType, "application/json") {
 		if err := json.Unmarshal(body, &result); err != nil {
-			return nil, fmt.Errorf("Unable to unmarshal response: %w", err)
+			return nil, err
 		}
 	} else if strings.Contains(contentType, "text/plain") {
 		// T must be a string (type assertion)

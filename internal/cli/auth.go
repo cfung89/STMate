@@ -99,10 +99,6 @@ func RunLogout(client *Client) error {
 		return err
 	}
 
-	if response.StatusCode != http.StatusCreated {
-		return fmt.Errorf("%s", response.Body)
-	}
-
 	if response.StatusCode != http.StatusOK {
 		return fmt.Errorf("%s", response.Body)
 	}

@@ -5,7 +5,7 @@ import (
 	"net/http"
 )
 
-func writeJSONError(w http.ResponseWriter, message string, status int) {
+func WriteJSONError(w http.ResponseWriter, message string, status int) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(map[string]string{

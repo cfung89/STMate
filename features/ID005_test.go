@@ -307,7 +307,7 @@ func (tc *loginTestContext) loginSucceedsWithMessage(
 
 	var result map[string]string
 	if err := json.Unmarshal([]byte(tc.response), &result); err != nil {
-		return fmt.Errorf("invalid JSON response: %w", err)
+		return err
 	}
 
 	if result["message"] != expectedMessage {
@@ -345,7 +345,7 @@ func (tc *loginTestContext) errorShallBeRaised(
 		var result map[string]string
 
 		if err := json.Unmarshal([]byte(tc.response), &result); err != nil {
-			return fmt.Errorf("invalid JSON error response: %w", err)
+			return err
 		}
 
 		if result["message"] != expectedError {

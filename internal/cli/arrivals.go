@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"text/tabwriter"
 
@@ -13,8 +14,8 @@ import (
 )
 
 // Display arrival table
-func RunShow(client *Client) error {
-	displayCmd := flag.NewFlagSet("show", flag.ContinueOnError)
+func RunArrivals(client *Client) error {
+	displayCmd := flag.NewFlagSet("arrivals", flag.ContinueOnError)
 	displayStation := displayCmd.String("station", "", "Station name (e.g., 'Berri-UQAM').")
 	displayLine := displayCmd.String("line", "", "Line colour (e.g., 'Green').")
 
@@ -24,9 +25,11 @@ func RunShow(client *Client) error {
 
 	utils.CheckRequiredFlags(displayCmd, []string{"station"})
 
+	stationEncoded := url.QueryEscape(*displayStation)
+	lineEncoded := url.QueryEscape(*displayLine)
 	response, err := request[handlers.ArrivalsResponse](
 		client, http.MethodGet,
-		fmt.Sprintf("arrivals?station=%s&line=%s", *displayStation, *displayLine),
+		fmt.Sprintf("arrivals?station=%s&line=%s", stationEncoded, lineEncoded),
 		nil, true,
 	)
 	if err != nil {
@@ -37,12 +40,12 @@ func RunShow(client *Client) error {
 		return fmt.Errorf("%s", response.Body.Message)
 	}
 
-	// formatted output for arrivals
 	printArrivalTable(response.Body.Arrivals)
 
 	return nil
 }
 
+// Print formatted output for arrivals
 func printArrivalTable(arrivals []stm.ScheduledArrival) {
 	if len(arrivals) == 0 {
 		fmt.Println("No trains scheduled")

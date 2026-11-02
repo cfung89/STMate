@@ -16,24 +16,22 @@ func LogoutHandler(s *db.SessionStore) http.HandlerFunc {
 		decoder := json.NewDecoder(r.Body)
 		decoder.DisallowUnknownFields()
 		if err := decoder.Decode(&input); err != nil {
-			writeJSONError(w, "Invalid logout JSON.", http.StatusBadRequest)
+			http.Error(w, "Invalid logout JSON.", http.StatusBadRequest)
 			return
 		}
 		if err := decoder.Decode(&struct{}{}); err != io.EOF {
-			writeJSONError(w, "Invalid logout JSON.", http.StatusBadRequest)
+			http.Error(w, "Invalid logout JSON.", http.StatusBadRequest)
 			return
 		}
 
 		token := model.Token(input.Token)
 		if err := s.RevokeSession(token); err != nil {
-			writeJSONError(w, "Failed to invalidate session token on backend.", http.StatusInternalServerError)
+			http.Error(w, "Failed to invalidate session token on backend.", http.StatusBadRequest)
 			return
 		}
 
-		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.WriteHeader(http.StatusOK)
-		json.NewEncoder(w).Encode(map[string]string{
-			"message": "Successfully logged out!",
-		})
+		w.Write([]byte("Successfully logged out!"))
 	}
 }

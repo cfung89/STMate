@@ -1,5 +1,7 @@
 .PHONY: all build-server build-cli clean fmt test testv
 
+build: build-server build-cli
+
 all: fmt build-server build-cli test
 
 build-server:

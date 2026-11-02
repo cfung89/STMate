@@ -12,16 +12,16 @@ func MetroStatusHandler(reader func() ([]stm.MetroLineStatus, error)) http.Handl
 	return func(w http.ResponseWriter, r *http.Request) {
 		line := strings.ToLower(strings.TrimSpace(r.PathValue("line")))
 		if line != "" && line != "green" && line != "yellow" && line != "orange" && line != "blue" {
-			writeJSONError(w, "Unknown metro line.", http.StatusBadRequest)
+			WriteJSONError(w, "Unknown metro line.", http.StatusBadRequest)
 			return
 		}
 		if reader == nil {
-			writeJSONError(w, "Metro line status information unavailable.", http.StatusServiceUnavailable)
+			WriteJSONError(w, "Metro line status information unavailable.", http.StatusServiceUnavailable)
 			return
 		}
 		statuses, err := reader()
 		if err != nil || len(statuses) == 0 {
-			writeJSONError(w, "Metro line status information unavailable.", http.StatusServiceUnavailable)
+			WriteJSONError(w, "Metro line status information unavailable.", http.StatusServiceUnavailable)
 			return
 		}
 		var result any = statuses
@@ -35,7 +35,7 @@ func MetroStatusHandler(reader func() ([]stm.MetroLineStatus, error)) http.Handl
 				}
 			}
 			if !found {
-				writeJSONError(w, "Metro line status information unavailable.", http.StatusServiceUnavailable)
+				WriteJSONError(w, "Metro line status information unavailable.", http.StatusServiceUnavailable)
 				return
 			}
 		}

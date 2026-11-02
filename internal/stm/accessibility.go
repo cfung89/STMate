@@ -42,7 +42,7 @@ func GetAccessibilityMap(filePath string) (AccessibilityMap, error) {
 
 	var accessibilityMap AccessibilityMap
 	if err := json.Unmarshal(data, &accessibilityMap); err != nil {
-		return nil, fmt.Errorf("Unable to unmarshal response: %w", err)
+		return nil, err
 	}
 
 	return accessibilityMap, nil

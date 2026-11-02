@@ -35,7 +35,7 @@ func GetSchedule(filePath string) (*Schedule, error) {
 
 	var schedule Schedule
 	if err := json.Unmarshal(data, &schedule); err != nil {
-		return nil, fmt.Errorf("Unable to unmarshal response: %w", err)
+		return nil, err
 	}
 
 	return &schedule, nil

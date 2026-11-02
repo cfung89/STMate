@@ -16,13 +16,13 @@ func AccessibilityHandler(accessibility stm.AccessibilityMap) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		station := r.URL.Query().Get("station")
 		if station == "" {
-			writeJSONError(w, "missing required query parameter: station", http.StatusBadRequest)
+			WriteJSONError(w, "missing required query parameter: station", http.StatusBadRequest)
 			return
 		}
 
 		accessibility, exists := accessibility[station]
 		if !exists {
-			writeJSONError(w, ErrStationNotFound.Error(), http.StatusNotFound)
+			WriteJSONError(w, ErrStationNotFound.Error(), http.StatusNotFound)
 			return
 		}
 

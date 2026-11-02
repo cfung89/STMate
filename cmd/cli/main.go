@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/cfung89/stmate/internal/cli"
 )
@@ -29,15 +30,15 @@ func main() {
 	case "logout":
 		err = cli.RunLogout(client)
 
-	case "show":
-		err = cli.RunShow(client)
+	case "arrivals":
+		err = cli.RunArrivals(client)
 
 	default:
 		err = fmt.Errorf("Invalid subcommand.")
 	}
 
 	if err != nil {
-		fmt.Printf("[Error] — %s\n", err.Error())
+		fmt.Printf("[Error] %s\n", strings.TrimSpace(err.Error()))
 		os.Exit(1)
 	}
 }

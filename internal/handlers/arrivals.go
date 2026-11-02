@@ -24,7 +24,7 @@ type ArrivalsResponse struct {
 func ArrivalsHandler(schedule *stm.Schedule) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if schedule == nil {
-			writeJSONError(w, errScheduleUnavailable.Error(), http.StatusServiceUnavailable)
+			WriteJSONError(w, errScheduleUnavailable.Error(), http.StatusServiceUnavailable)
 			return
 		}
 
@@ -33,7 +33,7 @@ func ArrivalsHandler(schedule *stm.Schedule) http.HandlerFunc {
 		line := strings.TrimSpace(query.Get("line"))
 
 		if station == "" {
-			writeJSONError(w, errScheduleUnavailable.Error(), http.StatusBadRequest)
+			WriteJSONError(w, errScheduleUnavailable.Error(), http.StatusBadRequest)
 			return
 		}
 
@@ -53,7 +53,7 @@ func ArrivalsHandler(schedule *stm.Schedule) http.HandlerFunc {
 		}
 
 		if !stationFound {
-			writeJSONError(w, errUnknownStation.Error(), http.StatusBadRequest)
+			WriteJSONError(w, errUnknownStation.Error(), http.StatusBadRequest)
 			return
 		}
 
@@ -68,7 +68,7 @@ func ArrivalsHandler(schedule *stm.Schedule) http.HandlerFunc {
 				line = availableLines[0] // Auto-select single-line station
 			} else if len(availableLines) > 1 {
 				// Interchange station: line selection required
-				writeJSONError(w, "Line selection is required", http.StatusBadRequest)
+				WriteJSONError(w, "Line selection is required", http.StatusBadRequest)
 				return
 			}
 		} else {
@@ -81,7 +81,7 @@ func ArrivalsHandler(schedule *stm.Schedule) http.HandlerFunc {
 				}
 			}
 			if !validLine {
-				writeJSONError(w, "Line does not serve this station", http.StatusBadRequest)
+				WriteJSONError(w, "Line does not serve this station", http.StatusBadRequest)
 				return
 			}
 		}
@@ -91,7 +91,7 @@ func ArrivalsHandler(schedule *stm.Schedule) http.HandlerFunc {
 		// Fetch all arrivals on date
 		arrivals, err := schedule.GetArrivalsOnDate(station, queryTime)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			WriteJSONError(w, err.Error(), http.StatusBadRequest)
 			return
 		}
 

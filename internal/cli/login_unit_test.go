@@ -87,7 +87,7 @@ func TestWriteTokenFile_RoundTrip(t *testing.T) {
 
 			var got map[string]string
 			if err := json.Unmarshal([]byte(mustRead(t, path)), &got); err != nil {
-				t.Fatalf("file is not valid JSON: %v", err)
+				t.Fatalf("%v", err.Error())
 			}
 			if !reflect.DeepEqual(got, tc.data) {
 				t.Errorf("round-trip mismatch:\n got  %v\n want %v", got, tc.data)
@@ -120,7 +120,7 @@ func TestWriteTokenFile_ReplacesExistingFile(t *testing.T) {
 
 	var got map[string]string
 	if err := json.Unmarshal([]byte(mustRead(t, path)), &got); err != nil {
-		t.Fatalf("file is not valid JSON: %v", err)
+		t.Fatalf("%v", err.Error())
 	}
 	if got["token"] != "new" || len(got) != 1 {
 		t.Errorf("got %v, want only token=new", got)
@@ -141,7 +141,7 @@ func TestWriteTokenFile_OverwritesStaleTempFile(t *testing.T) {
 
 	var got map[string]string
 	if err := json.Unmarshal([]byte(mustRead(t, path)), &got); err != nil {
-		t.Fatalf("file is not valid JSON: %v", err)
+		t.Fatalf("%v", err.Error())
 	}
 	if got["token"] != "t" {
 		t.Errorf("got %v", got)
