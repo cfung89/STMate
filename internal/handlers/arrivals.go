@@ -21,7 +21,7 @@ type ArrivalsResponse struct {
 	Message  string                 `json:"message"`
 }
 
-func ArrivalsHandler(schedule *stm.Schedule) http.HandlerFunc {
+func ArrivalsHandler(schedule *stm.Schedule, now func() time.Time) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if schedule == nil {
 			WriteJSONError(w, errScheduleUnavailable.Error(), http.StatusServiceUnavailable)
@@ -86,7 +86,7 @@ func ArrivalsHandler(schedule *stm.Schedule) http.HandlerFunc {
 			}
 		}
 
-		queryTime := time.Now() // defaults to now, allows override for testing
+		queryTime := now()
 
 		// Fetch all arrivals on date
 		arrivals, err := schedule.GetArrivalsOnDate(station, queryTime)

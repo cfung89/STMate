@@ -23,14 +23,15 @@ const (
 
 func main() {
 	testPtr := flag.Bool("test", false, "Run server with test data.")
+	timeStrPtr := flag.String("time", "", "Mock time for testing in HH:MM format (e.g., 08:30)")
 	flag.Parse()
 
-	if err := run(*testPtr); err != nil {
+	if err := run(*testPtr, *timeStrPtr); err != nil {
 		log.Fatal(err)
 	}
 }
 
-func run(isTestMode bool) error {
+func run(isTestMode bool, mockTimeStr string) error {
 	if err := os.MkdirAll("db", 0755); err != nil {
 		return err
 	}
@@ -66,15 +67,30 @@ func run(isTestMode bool) error {
 	sessionStore.StartJanitor(ctxWithCancel, PURGE_INTERVAL)
 
 	// Get Schedule from DB
-	schedule, err := stm.GetSchedule(fmt.Sprintf("%s/schedule.json", DB_DIR))
+	schedule, err := stm.GetSchedule(filepath.Join(DB_DIR, "schedule.json"))
 	if err != nil {
 		return err
 	}
 
 	// Get AccessibilityMap from DB
-	accessibility, err := stm.GetAccessibilityMap(fmt.Sprintf("%s/accessibility.json", DB_DIR))
+	accessibility, err := stm.GetAccessibilityMap(filepath.Join(DB_DIR, "accessibility.json"))
 	if err != nil {
 		return err
+	}
+
+	// Configure the mock time function if provided
+	var now func() time.Time
+	if isTestMode && mockTimeStr != "" {
+		parsedTime, err := time.Parse("15:04", mockTimeStr)
+		if err != nil {
+			return fmt.Errorf("Invalid time format, expected HH:MM: %w", err)
+		}
+		now = func() time.Time {
+			t := time.Now() // TODO: Set actual mock time
+			return time.Date(t.Year(), t.Month(), t.Day(), parsedTime.Hour(), parsedTime.Minute(), 0, 0, t.Location())
+		}
+	} else {
+		now = time.Now
 	}
 
 	// Create server handler
@@ -84,6 +100,7 @@ func run(isTestMode bool) error {
 		MetroStatusReader: stm.GetMetroLineStatuses,
 		Accessibility:     accessibility,
 		Schedule:          schedule,
+		Now:               now,
 	}
 	handler := serverData.NewServer()
 
