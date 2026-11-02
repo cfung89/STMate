@@ -1,37 +1,31 @@
 package server
 
 import (
-	"encoding/json"
 	"net/http"
+	"time"
 
 	"github.com/cfung89/stmate/internal/db"
+	"github.com/cfung89/stmate/internal/handlers"
+	"github.com/cfung89/stmate/internal/stm"
 )
 
-func New(users *db.UserStore, sessions *db.SessionStore, arrivals ...*ArrivalData) http.Handler {
-	return NewWithMetroStatus(users, sessions, nil, arrivals...)
+type ServerData struct {
+	UserStore         *db.UserStore
+	SessionStore      *db.SessionStore
+	MetroStatusReader func() ([]stm.MetroLineStatus, error)
+	Accessibility     stm.AccessibilityMap
+	Schedule          *stm.Schedule
+	Now               func() time.Time
 }
 
-func NewWithMetroStatus(users *db.UserStore, sessions *db.SessionStore, read MetroStatusReader, arrivals ...*ArrivalData) http.Handler {
-	var data *ArrivalData
-	if len(arrivals) > 0 {
-		data = arrivals[0]
-	}
-
+func (s *ServerData) NewServer() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /register", registerHandler(users))
-	mux.HandleFunc("POST /login", loginHandler(users, sessions))
-	mux.HandleFunc("POST /logout", logoutHandler(sessions))
-	mux.HandleFunc("GET /arrivals", requireLogin(sessions, arrivalsHandler(data)))
-	mux.HandleFunc("GET /metro/status", metroStatusHandler(read))
-	mux.HandleFunc("GET /metro/status/{line}", metroStatusHandler(read))
-	mux.HandleFunc("GET /accessibility", requireLogin(sessions, accessibilityHandler("data/stm_station_accessibility.csv")))
+	mux.HandleFunc("POST /register", handlers.RegisterHandler(s.UserStore))
+	mux.HandleFunc("POST /login", handlers.LoginHandler(s.UserStore, s.SessionStore))
+	mux.HandleFunc("POST /logout", handlers.LogoutHandler(s.SessionStore))
+	mux.HandleFunc("GET /arrivals", handlers.RequireLogin(s.SessionStore, handlers.ArrivalsHandler(s.Schedule, s.Now)))
+	mux.HandleFunc("GET /accessibility", handlers.RequireLogin(s.SessionStore, handlers.AccessibilityHandler(s.Accessibility)))
+	mux.HandleFunc("GET /metro/status", handlers.RequireLogin(s.SessionStore, handlers.MetroStatusHandler(s.MetroStatusReader)))
+	mux.HandleFunc("GET /metro/status/{line}", handlers.RequireLogin(s.SessionStore, handlers.MetroStatusHandler(s.MetroStatusReader)))
 	return mux
-}
-
-func writeJSONError(w http.ResponseWriter, message string, status int) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(map[string]string{
-		"message": message,
-	})
 }

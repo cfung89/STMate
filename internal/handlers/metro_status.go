@@ -1,29 +1,27 @@
-package server
+package handlers
 
 import (
 	"encoding/json"
 	"net/http"
 	"strings"
 
-	"github.com/cfung89/stmate/internal/stmapi"
+	"github.com/cfung89/stmate/internal/stm"
 )
 
-type MetroStatusReader func() ([]stmapi.MetroLineStatus, error)
-
-func metroStatusHandler(read MetroStatusReader) http.HandlerFunc {
+func MetroStatusHandler(reader func() ([]stm.MetroLineStatus, error)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		line := strings.ToLower(strings.TrimSpace(r.PathValue("line")))
 		if line != "" && line != "green" && line != "yellow" && line != "orange" && line != "blue" {
-			writeJSONError(w, "Unknown metro line.", http.StatusBadRequest)
+			WriteJSONError(w, "Unknown metro line.", http.StatusBadRequest)
 			return
 		}
-		if read == nil {
-			writeJSONError(w, "Metro line status information unavailable.", http.StatusServiceUnavailable)
+		if reader == nil {
+			WriteJSONError(w, "Metro line status information unavailable.", http.StatusServiceUnavailable)
 			return
 		}
-		statuses, err := read()
+		statuses, err := reader()
 		if err != nil || len(statuses) == 0 {
-			writeJSONError(w, "Metro line status information unavailable.", http.StatusServiceUnavailable)
+			WriteJSONError(w, "Metro line status information unavailable.", http.StatusServiceUnavailable)
 			return
 		}
 		var result any = statuses
@@ -37,7 +35,7 @@ func metroStatusHandler(read MetroStatusReader) http.HandlerFunc {
 				}
 			}
 			if !found {
-				writeJSONError(w, "Metro line status information unavailable.", http.StatusServiceUnavailable)
+				WriteJSONError(w, "Metro line status information unavailable.", http.StatusServiceUnavailable)
 				return
 			}
 		}

@@ -1,4 +1,4 @@
-package stmapi
+package stm
 
 import (
 	"encoding/json"
@@ -7,18 +7,21 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/cfung89/stmate/internal/utils"
 )
 
 const serviceStatusURL = "https://api.stm.info/pub/od/i3/v2/messages/etatservice"
-
-// APIKey is the shared STMate development key for STM API requests.
-const APIKey = "l7050d3f5a445548b7abd03ad70411ed8f"
 
 // GetServiceStatus fetches STM's service-status feed, including metro line alerts.
 // Preserves the upstream JSON for callers to interpret.
 func GetServiceStatus() (json.RawMessage, error) {
 	client := &http.Client{Timeout: 10 * time.Second}
-	return getServiceStatus(client, serviceStatusURL, APIKey)
+	apiKey, err := utils.GetAPIKey()
+	if err != nil {
+		return nil, err
+	}
+	return getServiceStatus(client, serviceStatusURL, apiKey)
 }
 
 func getServiceStatus(client *http.Client, url, apiKey string) (json.RawMessage, error) {

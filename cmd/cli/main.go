@@ -3,13 +3,42 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/cfung89/stmate/internal/cli"
 )
 
 func main() {
-	if err := cli.Run(); err != nil {
-		fmt.Printf("Error: %s\n", err.Error())
+	var err error
+
+	// Initialize Client
+	client := cli.NewClient()
+
+	// Enforce subcommand
+	if len(os.Args) < 2 {
+		err = fmt.Errorf("Expected a subcommand.")
+	}
+
+	// Parse subcommands
+	switch os.Args[1] {
+	case "register":
+		err = cli.RunRegister(client)
+
+	case "login":
+		err = cli.RunLogin(client)
+
+	case "logout":
+		err = cli.RunLogout(client)
+
+	case "arrivals":
+		err = cli.RunArrivals(client)
+
+	default:
+		err = fmt.Errorf("Invalid subcommand.")
+	}
+
+	if err != nil {
+		fmt.Printf("[Error] %s\n", strings.TrimSpace(err.Error()))
 		os.Exit(1)
 	}
 }

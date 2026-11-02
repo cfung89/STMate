@@ -28,6 +28,15 @@ func mustRead(t *testing.T, path string) string {
 	return string(b)
 }
 
+func assertExists(t *testing.T, path string) {
+	t.Helper()
+	if _, err := os.Stat(path); os.IsNotExist(err) {
+		t.Fatalf("expected path to exist: %s", path)
+	} else if err != nil {
+		t.Fatalf("failed to check path %s: %v", path, err)
+	}
+}
+
 func assertNotExists(t *testing.T, path string) {
 	t.Helper()
 	if _, err := os.Stat(path); !os.IsNotExist(err) {
@@ -39,7 +48,7 @@ func TestWriteTokenFile_ExactFormat(t *testing.T) {
 	t.Parallel()
 	path := tokenPathIn(t)
 
-	if err := writeTokenFile(path, map[string]string{"token": "t", "expiry": "e"}); err != nil {
+	if err := writeToken(path, map[string]string{"token": "t", "expiry": "e"}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -72,13 +81,13 @@ func TestWriteTokenFile_RoundTrip(t *testing.T) {
 			t.Parallel()
 			path := tokenPathIn(t)
 
-			if err := writeTokenFile(path, tc.data); err != nil {
+			if err := writeToken(path, tc.data); err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
 
 			var got map[string]string
 			if err := json.Unmarshal([]byte(mustRead(t, path)), &got); err != nil {
-				t.Fatalf("file is not valid JSON: %v", err)
+				t.Fatalf("%v", err.Error())
 			}
 			if !reflect.DeepEqual(got, tc.data) {
 				t.Errorf("round-trip mismatch:\n got  %v\n want %v", got, tc.data)
@@ -91,7 +100,7 @@ func TestWriteTokenFile_LeavesNoTempFileBehind(t *testing.T) {
 	t.Parallel()
 	path := tokenPathIn(t)
 
-	if err := writeTokenFile(path, map[string]string{"token": "t"}); err != nil {
+	if err := writeToken(path, map[string]string{"token": "t"}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -105,13 +114,13 @@ func TestWriteTokenFile_ReplacesExistingFile(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := writeTokenFile(path, map[string]string{"token": "new"}); err != nil {
+	if err := writeToken(path, map[string]string{"token": "new"}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
 	var got map[string]string
 	if err := json.Unmarshal([]byte(mustRead(t, path)), &got); err != nil {
-		t.Fatalf("file is not valid JSON: %v", err)
+		t.Fatalf("%v", err.Error())
 	}
 	if got["token"] != "new" || len(got) != 1 {
 		t.Errorf("got %v, want only token=new", got)
@@ -126,13 +135,13 @@ func TestWriteTokenFile_OverwritesStaleTempFile(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := writeTokenFile(path, map[string]string{"token": "t"}); err != nil {
+	if err := writeToken(path, map[string]string{"token": "t"}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
 	var got map[string]string
 	if err := json.Unmarshal([]byte(mustRead(t, path)), &got); err != nil {
-		t.Fatalf("file is not valid JSON: %v", err)
+		t.Fatalf("%v", err.Error())
 	}
 	if got["token"] != "t" {
 		t.Errorf("got %v", got)
@@ -140,16 +149,20 @@ func TestWriteTokenFile_OverwritesStaleTempFile(t *testing.T) {
 	assertNotExists(t, path+".tmp")
 }
 
-func TestWriteTokenFile_MissingDirectoryReturnsError(t *testing.T) {
+func TestWriteTokenFile_AutoCreatesParentDirectory(t *testing.T) {
 	t.Parallel()
+
+	// A nested path where "does-not-exist" folder is not created beforehand
 	path := filepath.Join(t.TempDir(), "does-not-exist", "token.json")
 
-	if err := writeTokenFile(path, map[string]string{"token": "t"}); err == nil {
-		t.Fatal("expected an error when the parent directory doesn't exist")
+	// Call writeToken — it should now succeed by auto-creating the directory
+	err := writeToken(path, map[string]string{"token": "my-secret-token"})
+	if err != nil {
+		t.Fatalf("expected no error when auto-creating parent directory, got: %v", err)
 	}
 
-	assertNotExists(t, path)
-	assertNotExists(t, path+".tmp")
+	// Verify that the file was actually written successfully
+	assertExists(t, path)
 }
 
 // If the temp-file write fails, the existing token must be left untouched.
@@ -165,7 +178,7 @@ func TestWriteTokenFile_FailedTempWriteKeepsExistingFile(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := writeTokenFile(path, map[string]string{"token": "new"}); err == nil {
+	if err := writeToken(path, map[string]string{"token": "new"}); err == nil {
 		t.Fatal("expected an error when the temp file can't be written")
 	}
 
@@ -183,7 +196,7 @@ func TestWriteTokenFile_RenameFailureReturnsError(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := writeTokenFile(path, map[string]string{"token": "t"}); err == nil {
+	if err := writeToken(path, map[string]string{"token": "t"}); err == nil {
 		t.Fatal("expected an error when the destination can't be replaced")
 	}
 
