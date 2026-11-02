@@ -20,6 +20,8 @@ type StationAccessibility struct {
 	HasElevator      bool   `json:"has_elevator"`
 	HasEscalatorUp   bool   `json:"has_escalator_up"`
 	HasEscalatorDown bool   `json:"has_escalator_down"`
+	DataUnavailable  bool   `json:"data_unavailable"`
+
 }
 
 // Reads CSV data and populates the Accessibility map.
