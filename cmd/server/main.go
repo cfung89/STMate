@@ -32,6 +32,10 @@ func main() {
 }
 
 func run(isTestMode bool, mockTimeStr string) error {
+	if err := utils.LoadEnv(".env"); err != nil {
+		return err
+	}
+
 	if err := os.MkdirAll("db", 0755); err != nil {
 		return err
 	}
