@@ -228,7 +228,7 @@ Feature: Query next train arrival time per metro station
       | yellow  |
       | unknown |
 
-  Scenario: Distinguish unavailable timetable data from an empty schedule (Data Unavailable)
+  Scenario: Distinguish unavailable timetable data from an empty schedule (Alternate Flow)
     Given user "John" is logged in to STMate
     And the query time is "2026-10-05 10:00"
     And the published timetable for station "Station A" on line "green" is unavailable
