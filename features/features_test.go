@@ -14,6 +14,7 @@ func TestFeatures(t *testing.T) {
 		Options: &godog.Options{
 			Format: "pretty",
 			Paths:  []string{"ID001_Add_new_user.feature"},
+			TestingT: t,
 		},
 	}
 
@@ -25,6 +26,7 @@ func TestFeatures(t *testing.T) {
 		Options: &godog.Options{
 			Format: "pretty",
 			Paths:  []string{"ID002_Query_next_train_arrival_time_per_metro_station.feature"},
+			TestingT: t,
 		},
 	}
 
@@ -36,6 +38,7 @@ func TestFeatures(t *testing.T) {
 		Options: &godog.Options{
 			Format: "pretty",
 			Paths:  []string{"ID003_Query_accessibility_information_per_metro_station.feature"},
+			TestingT: t,
 		},
 	}
 
@@ -47,6 +50,7 @@ func TestFeatures(t *testing.T) {
 		Options: &godog.Options{
 			Format: "pretty",
 			Paths:  []string{"ID004_Query_status_of_metro_lines.feature"},
+			TestingT: t,
 		},
 	}
 
@@ -58,6 +62,7 @@ func TestFeatures(t *testing.T) {
 		Options: &godog.Options{
 			Format: "pretty",
 			Paths:  []string{"ID005_User_login.feature"},
+			TestingT: t,
 		},
 	}
 
