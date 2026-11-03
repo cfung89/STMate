@@ -32,6 +32,7 @@ func main() {
 
 	case "arrivals":
 		err = cli.RunArrivals(client)
+
 	case "status":
 		err = cli.RunStatus(client)
 
