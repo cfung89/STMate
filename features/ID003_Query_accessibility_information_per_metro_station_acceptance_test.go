@@ -111,13 +111,13 @@ func InitializeAccessibilityScenario(ctx *godog.ScenarioContext) {
 	ctx.Step(`^user "([^"]*)" is logged in to STMate$`, tc.userIsLoggedIn)
 	ctx.Step(`^user is not logged in to STMate$`, tc.userIsNotLoggedIn)
 
-	ctx.Step(`^station "([^"]*)" has elevator access$`, tc.setStation)
-	ctx.Step(`^station "([^"]*)" has no elevator access$`, tc.setStation)
-	ctx.Step(`^station "([^"]*)" has escalator access going up and down$`, tc.setStation)
-	ctx.Step(`^station "([^"]*)" has escalator access going up$`, tc.setStation)
-	ctx.Step(`^station "([^"]*)" has no escalator access$`, tc.setStation)
-	ctx.Step(`^station "([^"]*)" has unavailable accessibility data$`, tc.setStation)
-	ctx.Step(`^station "([^"]*)" does not exist$`, tc.setStation)
+	ctx.Step(`^station "([^"]*)" has elevator access$`, tc.stationHasElevator)
+	ctx.Step(`^station "([^"]*)" has no elevator access$`, tc.stationHasNoElevator)
+	ctx.Step(`^station "([^"]*)" has escalator access going up and down$`, tc.stationHasEscalatorsUpAndDown)
+	ctx.Step(`^station "([^"]*)" has escalator access going up$`, tc.stationHasEscalatorUp)
+	ctx.Step(`^station "([^"]*)" has no escalator access$`, tc.stationHasNoEscalators)
+	ctx.Step(`^station "([^"]*)" has unavailable accessibility data$`, tc.stationHasUnavailableData)
+	ctx.Step(`^station "([^"]*)" does not exist$`, tc.stationDoesNotExist)
 
 	ctx.Step(`^the user requests the accessibility information of the station "([^"]*)"$`, tc.requestAccessibility)
 	ctx.Step(`^the system succeeds with message "([^"]*)"$`, tc.accessibilitySucceedsWithMessage)
@@ -131,6 +131,7 @@ func (tc *accessibilityTestContext) userIsLoggedIn(_ string) error {
 	if err != nil {
 		return err
 	}
+
 	if err := tc.sessions.Add(session); err != nil {
 		return err
 	}
@@ -146,21 +147,79 @@ func (tc *accessibilityTestContext) userIsNotLoggedIn() error {
 
 // Fixture steps
 
-func (tc *accessibilityTestContext) setStation(station string) error {
-	tc.station = station
+func (tc *accessibilityTestContext) stationHasElevator(station string) error {
+	return tc.checkStationCondition(station, func(f db.AccessibilityFixture) bool {
+		return f.HasElevator
+	}, "elevator access")
+}
 
+func (tc *accessibilityTestContext) stationHasNoElevator(station string) error {
+	return tc.checkStationCondition(station, func(f db.AccessibilityFixture) bool {
+		return !f.HasElevator
+	}, "no elevator access")
+}
+
+func (tc *accessibilityTestContext) stationHasEscalatorsUpAndDown(station string) error {
+	return tc.checkStationCondition(station, func(f db.AccessibilityFixture) bool {
+		return f.HasEscalatorUp && f.HasEscalatorDown
+	}, "escalator access going up and down")
+}
+
+func (tc *accessibilityTestContext) stationHasEscalatorUp(station string) error {
+	return tc.checkStationCondition(station, func(f db.AccessibilityFixture) bool {
+		return f.HasEscalatorUp && !f.HasEscalatorDown
+	}, "escalator access going up only")
+}
+
+func (tc *accessibilityTestContext) stationHasNoEscalators(station string) error {
+	return tc.checkStationCondition(station, func(f db.AccessibilityFixture) bool {
+		return !f.HasEscalatorUp && !f.HasEscalatorDown
+	}, "no escalator access")
+}
+
+func (tc *accessibilityTestContext) stationHasUnavailableData(station string) error {
 	fixture, exists := tc.fixtures.Stations[station]
-	if exists {
-		tc.expectedFixture = fixture
+	if !exists || !fixture.DataUnavailable {
+		return fmt.Errorf("Expected unavailable accessibility data for station %s", station)
 	}
 
+	tc.station = station
+	tc.expectedFixture = fixture
+	return nil
+}
+
+func (tc *accessibilityTestContext) stationDoesNotExist(station string) error {
+	if _, exists := tc.fixtures.Stations[station]; exists {
+		return fmt.Errorf("Expected station %s not to exist in fixtures", station)
+	}
+
+	tc.station = station
+	return nil
+}
+
+func (tc *accessibilityTestContext) checkStationCondition(
+	station string,
+	condition func(db.AccessibilityFixture) bool,
+	description string,
+) error {
+	fixture, exists := tc.fixtures.Stations[station]
+	if !exists {
+		return fmt.Errorf("Station %s does not exist in fixtures", station)
+	}
+
+	if !condition(fixture) {
+		return fmt.Errorf("Station %s does not have %s in fixtures", station, description)
+	}
+
+	tc.station = station
+	tc.expectedFixture = fixture
 	return nil
 }
 
 // Accessibility request
 
-func (tc *accessibilityTestContext) requestAccessibility() error {
-	requestURL := tc.server.URL + "/accessibility?station=" + url.QueryEscape(tc.station)
+func (tc *accessibilityTestContext) requestAccessibility(station string) error {
+	requestURL := tc.server.URL + "/accessibility?station=" + url.QueryEscape(station)
 
 	req, err := http.NewRequest(http.MethodGet, requestURL, nil)
 	if err != nil {

@@ -41,6 +41,17 @@ func TestFeatures(t *testing.T) {
 
 	id003Failed := suiteID003.Run() != 0
 
+	// Run ID004
+	suiteID004 := godog.TestSuite{
+		ScenarioInitializer: InitializeMetroStatusScenario,
+		Options: &godog.Options{
+			Format: "pretty",
+			Paths:  []string{"ID004_Query_status_of_metro_lines.feature"},
+		},
+	}
+
+	id004Failed := suiteID004.Run() != 0
+
 	// Run ID005
 	suiteID005 := godog.TestSuite{
 		ScenarioInitializer: InitializeLoginScenario,
@@ -52,7 +63,7 @@ func TestFeatures(t *testing.T) {
 
 	id005Failed := suiteID005.Run() != 0
 
-	if id001Failed || id002Failed || id003Failed || id005Failed {
+	if id001Failed || id002Failed || id003Failed || id004Failed || id005Failed {
 		t.Fatal("Godog scenarios failed")
 	}
 }
