@@ -66,7 +66,7 @@ func RunStatus(client *Client) error {
 
 func mapToStatus(m map[string]any) stm.MetroLineStatus {
 	var s stm.MetroLineStatus
-	
+
 	if val, ok := m["line"].(string); ok {
 		s.Line = val
 	}
@@ -76,7 +76,7 @@ func mapToStatus(m map[string]any) stm.MetroLineStatus {
 	if val, ok := m["message"].(string); ok {
 		s.Message = val
 	}
-	
+
 	if val, exists := m["cause"]; exists && val != nil {
 		if bytes, err := json.Marshal(val); err == nil {
 			s.Cause = json.RawMessage(bytes)
@@ -89,7 +89,7 @@ func mapToStatus(m map[string]any) stm.MetroLineStatus {
 	}
 
 	if val, exists := m["start"]; exists && val != nil {
-		if num, ok := val.(float64); ok { 
+		if num, ok := val.(float64); ok {
 			startVal := int64(num)
 			s.Start = &startVal
 		}
@@ -100,7 +100,7 @@ func mapToStatus(m map[string]any) stm.MetroLineStatus {
 			s.End = &endVal
 		}
 	}
-	
+
 	return s
 }
 
@@ -134,7 +134,7 @@ func printStatusTable(statuses []stm.MetroLineStatus) {
 		if status.Start != nil {
 			startStr = fmt.Sprintf("%d", *status.Start)
 		}
-		
+
 		endStr := "-"
 		if status.End != nil {
 			endStr = fmt.Sprintf("%d", *status.End)
