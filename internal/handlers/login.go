@@ -29,9 +29,11 @@ func LoginHandler(users *db.UserStore, sessions *db.SessionStore) http.HandlerFu
 
 		if input.Email == "" {
 			WriteJSONError(w, "Please enter your email.", http.StatusBadRequest)
+			return
 		}
 		if input.Password == "" {
 			WriteJSONError(w, "Please enter your password.", http.StatusBadRequest)
+			return
 		}
 
 		user, exists := users.GetByEmail(input.Email)
