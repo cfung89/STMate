@@ -35,7 +35,7 @@ func TestFeatures(t *testing.T) {
 		ScenarioInitializer: InitializeLoginScenario,
 		Options: &godog.Options{
 			Format: "pretty",
-			Paths:  []string{"ID005_User_Login.feature"},
+			Paths:  []string{"ID005_User_login.feature"},
 		},
 	}
 
