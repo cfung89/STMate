@@ -7,68 +7,83 @@ import (
 )
 
 func TestFeatures(t *testing.T) {
-
 	// Run ID001
-	suiteID001 := godog.TestSuite{
-		ScenarioInitializer: InitializeAddUserScenario,
-		Options: &godog.Options{
-			Format: "pretty",
-			Paths:  []string{"ID001_Add_new_user.feature"},
-			TestingT: t,
-		},
-	}
-
-	id001Failed := suiteID001.Run() != 0
+	id001Failed := !t.Run("ID001_Add_new_user", func(t *testing.T) {
+		suite := godog.TestSuite{
+			ScenarioInitializer: InitializeAddUserScenario,
+			Options: &godog.Options{
+				Format:   "pretty",
+				Paths:    []string{"ID001_Add_new_user.feature"},
+				TestingT: t,
+			},
+		}
+		if suite.Run() != 0 {
+			t.Fail()
+		}
+	})
 
 	// Run ID002
-	suiteID002 := godog.TestSuite{
-		ScenarioInitializer: InitializeArrivalsScenario,
-		Options: &godog.Options{
-			Format: "pretty",
-			Paths:  []string{"ID002_Query_next_train_arrival_time_per_metro_station.feature"},
-			TestingT: t,
-		},
-	}
-
-	id002Failed := suiteID002.Run() != 0
+	id002Failed := !t.Run("ID002_Query_Arrivals", func(t *testing.T) {
+		suite := godog.TestSuite{
+			ScenarioInitializer: InitializeArrivalsScenario,
+			Options: &godog.Options{
+				Format:   "pretty",
+				Paths:    []string{"ID002_Query_next_train_arrival_time_per_metro_station.feature"},
+				TestingT: t,
+			},
+		}
+		if suite.Run() != 0 {
+			t.Fail()
+		}
+	})
 
 	// Run ID003
-	suiteID003 := godog.TestSuite{
-		ScenarioInitializer: InitializeAccessibilityScenario,
-		Options: &godog.Options{
-			Format: "pretty",
-			Paths:  []string{"ID003_Query_accessibility_information_per_metro_station.feature"},
-			TestingT: t,
-		},
-	}
-
-	id003Failed := suiteID003.Run() != 0
+	id003Failed := !t.Run("ID003_Query_Accessibility", func(t *testing.T) {
+		suite := godog.TestSuite{
+			ScenarioInitializer: InitializeAccessibilityScenario,
+			Options: &godog.Options{
+				Format:   "pretty",
+				Paths:    []string{"ID003_Query_accessibility_information_per_metro_station.feature"},
+				TestingT: t,
+			},
+		}
+		if suite.Run() != 0 {
+			t.Fail()
+		}
+	})
 
 	// Run ID004
-	suiteID004 := godog.TestSuite{
-		ScenarioInitializer: InitializeMetroStatusScenario,
-		Options: &godog.Options{
-			Format: "pretty",
-			Paths:  []string{"ID004_Query_status_of_metro_lines.feature"},
-			TestingT: t,
-		},
-	}
-
-	id004Failed := suiteID004.Run() != 0
+	id004Failed := !t.Run("ID004_Query_Metro_Status", func(t *testing.T) {
+		suite := godog.TestSuite{
+			ScenarioInitializer: InitializeMetroStatusScenario,
+			Options: &godog.Options{
+				Format:   "pretty",
+				Paths:    []string{"ID004_Query_status_of_metro_lines.feature"},
+				TestingT: t,
+			},
+		}
+		if suite.Run() != 0 {
+			t.Fail()
+		}
+	})
 
 	// Run ID005
-	suiteID005 := godog.TestSuite{
-		ScenarioInitializer: InitializeLoginScenario,
-		Options: &godog.Options{
-			Format: "pretty",
-			Paths:  []string{"ID005_User_login.feature"},
-			TestingT: t,
-		},
-	}
+	id005Failed := !t.Run("ID005_User_Login", func(t *testing.T) {
+		suite := godog.TestSuite{
+			ScenarioInitializer: InitializeLoginScenario,
+			Options: &godog.Options{
+				Format:   "pretty",
+				Paths:    []string{"ID005_User_login.feature"},
+				TestingT: t,
+			},
+		}
+		if suite.Run() != 0 {
+			t.Fail()
+		}
+	})
 
-	id005Failed := suiteID005.Run() != 0
-
+	// Final check at the end
 	if id001Failed || id002Failed || id003Failed || id004Failed || id005Failed {
-		t.Fatal("Godog scenarios failed")
+		t.Fatal("One or more Godog test suites failed")
 	}
 }
