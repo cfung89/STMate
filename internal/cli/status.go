@@ -22,13 +22,11 @@ func RunStatus(client *Client) error {
 		return fmt.Errorf("Failed to parse flags: %w", err)
 	}
 
-	// Updated path to exactly match your Server Mux endpoints
 	path := "metro/status"
 	if *statusLine != "" {
 		path = fmt.Sprintf("metro/status/%s", url.PathEscape(strings.ToLower(strings.TrimSpace(*statusLine))))
 	}
 
-	// Passing 'any' allows the generic engine to unmarshal the JSON payload into native Go map/slice types
 	response, err := request[any](
 		client, http.MethodGet,
 		path,
@@ -38,13 +36,11 @@ func RunStatus(client *Client) error {
 		return err
 	}
 
-	// Convert the parsed body back to raw JSON bytes so we can strictly map it to our models
 	bodyBytes, err := json.Marshal(response.Body)
 	if err != nil {
 		return fmt.Errorf("failed to process response payload: %w", err)
 	}
 
-	// Safely process errors returned by your WriteJSONError handler
 	if response.StatusCode != http.StatusOK {
 		var errBody struct {
 			Message string `json:"message"`
