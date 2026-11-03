@@ -32,6 +32,12 @@ func main() {
 }
 
 func run(isTestMode bool, mockTimeStr string) error {
+	// Load environment variables into memory (API key)
+	if err := utils.LoadEnv(".env"); err != nil {
+		return err
+	}
+
+	// Create `db` directory if it doesn't exist
 	if err := os.MkdirAll("db", 0755); err != nil {
 		return err
 	}
