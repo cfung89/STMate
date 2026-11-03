@@ -160,34 +160,25 @@ func (tc *loginTestContext) attemptLogin(
 func InitializeLoginScenario(scenario *godog.ScenarioContext) {
 	tc := &loginTestContext{}
 
+	// Setup steps
 	scenario.Step(`^a new user$`, tc.aNewUser)
 	scenario.Step(`^the user is not logged in$`, tc.userIsNotLoggedIn)
 	scenario.Step(`^the following registered users exist in the STMate system:$`, tc.registeredUsersExist)
-	scenario.Step(`^the user attempts to login with the email address "([^"]*)"$`, tc.attemptLogin)
-	scenario.Step(`^"([^"]*)" exists$`, tc.emailExists)
-	scenario.Step(`^"([^"]*)" does not exist$`, tc.emailDoesNotExist)
-	scenario.Step(
-		`^"([^"]*)" matches the password for "([^"]*)"$`,
-		func(password, email string) error {
-			return tc.passwordMatches(password, email)
-		},
-	)
-	scenario.Step(
-		`^"([^"]*)" does not match the password for "([^"]*)"$`,
-		func(password, email string) error {
-			return tc.passwordDoesNotMatch(password, email)
-		},
-	)
-	scenario.Step(
-		`^the system succeeds with message "([^"]*)"$`,
-		tc.loginSucceedsWithMessage,
-	)
-	scenario.Step(
-		`^the error "([^"]*)" shall be raised$`,
-		tc.errorShallBeRaised,
-	)
+
+	scenario.Step(`^the user attempts to log in with the email address (.*) and the password (.*)$`, tc.attemptLogin)
+	scenario.Step(`^the user attempts to log in with the email (.*) and the password (.*)$`, tc.attemptLogin)
+
+	scenario.Step(`^(.*) exists$`, tc.emailExists)
+	scenario.Step(`^(.*) does not exist$`, tc.emailDoesNotExist)
+
+	scenario.Step(`^(.*) matches the password for (.*)$`, tc.passwordMatches)
+	scenario.Step(`^(.*) does not match the password for (.*)$`, tc.passwordDoesNotMatch)
+
+	scenario.Step(`^the system succeeds with message (.*)$`, tc.loginSucceedsWithMessage)
+	scenario.Step(`^the error (.*) shall be raised$`, tc.errorShallBeRaised)
 	scenario.Step(`^the user remains logged out$`, tc.userRemainsLoggedOut)
-	scenario.Step(`^the email field is empty$`, tc.emailFieldIsEmpty)
+
+	scenario.Step(`^the  field is empty$`, tc.emailFieldIsEmpty)
 	scenario.Step(`^the password field is empty$`, tc.passwordFieldIsEmpty)
 
 	scenario.After(func(
