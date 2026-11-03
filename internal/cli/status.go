@@ -27,11 +27,7 @@ func RunStatus(client *Client) error {
 		path = fmt.Sprintf("metro/status/%s", url.PathEscape(strings.ToLower(strings.TrimSpace(*statusLine))))
 	}
 
-	response, err := request[any](
-		client, http.MethodGet,
-		path,
-		nil, true,
-	)
+	response, err := request[any](client, http.MethodGet, path, nil, true)
 	if err != nil {
 		return err
 	}
@@ -42,7 +38,7 @@ func RunStatus(client *Client) error {
 				return fmt.Errorf("%s", errMsg)
 			}
 		}
-		return fmt.Errorf("unexpected error: status code %d", response.StatusCode)
+		return fmt.Errorf("Unexpected error: status code %d", response.StatusCode)
 	}
 
 	var statuses []stm.MetroLineStatus
@@ -57,7 +53,7 @@ func RunStatus(client *Client) error {
 	case map[string]any:
 		statuses = append(statuses, mapToStatus(data))
 	default:
-		return fmt.Errorf("unexpected dynamic response topology mapping format from backend server")
+		return fmt.Errorf("Unexpected format received from server")
 	}
 
 	printStatusTable(statuses)
