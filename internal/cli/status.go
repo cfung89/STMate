@@ -36,42 +36,75 @@ func RunStatus(client *Client) error {
 		return err
 	}
 
-	bodyBytes, err := json.Marshal(response.Body)
-	if err != nil {
-		return fmt.Errorf("failed to process response payload: %w", err)
-	}
-
 	if response.StatusCode != http.StatusOK {
-		var errBody struct {
-			Message string `json:"message"`
-		}
-		if err := json.Unmarshal(bodyBytes, &errBody); err == nil && errBody.Message != "" {
-			return fmt.Errorf("%s", errBody.Message)
+		if bodyMap, ok := response.Body.(map[string]any); ok {
+			if errMsg, exists := bodyMap["message"].(string); exists {
+				return fmt.Errorf("%s", errMsg)
+			}
 		}
 		return fmt.Errorf("unexpected error: status code %d", response.StatusCode)
 	}
 
 	var statuses []stm.MetroLineStatus
 
-	// Check if the json payload structure represents an array or a single object literal
-	if len(bodyBytes) > 0 && bodyBytes[0] == '[' {
-		if err := json.Unmarshal(bodyBytes, &statuses); err != nil {
-			return fmt.Errorf("Failed to parse status list: %w", err)
+	switch data := response.Body.(type) {
+	case []any:
+		for _, item := range data {
+			if m, ok := item.(map[string]any); ok {
+				statuses = append(statuses, mapToStatus(m))
+			}
 		}
-	} else {
-		var singleStatus stm.MetroLineStatus
-		if err := json.Unmarshal(bodyBytes, &singleStatus); err != nil {
-			return fmt.Errorf("Failed to parse line status: %w", err)
-		}
-		statuses = append(statuses, singleStatus)
+	case map[string]any:
+		statuses = append(statuses, mapToStatus(data))
+	default:
+		return fmt.Errorf("unexpected dynamic response topology mapping format from backend server")
 	}
 
 	printStatusTable(statuses)
-
 	return nil
 }
 
-// Print formatted output for metro line statuses
+func mapToStatus(m map[string]any) stm.MetroLineStatus {
+	var s stm.MetroLineStatus
+	
+	if val, ok := m["line"].(string); ok {
+		s.Line = val
+	}
+	if val, ok := m["status"].(string); ok {
+		s.Status = val
+	}
+	if val, ok := m["message"].(string); ok {
+		s.Message = val
+	}
+	
+	if val, exists := m["cause"]; exists && val != nil {
+		if bytes, err := json.Marshal(val); err == nil {
+			s.Cause = json.RawMessage(bytes)
+		}
+	}
+	if val, exists := m["effect"]; exists && val != nil {
+		if bytes, err := json.Marshal(val); err == nil {
+			s.Effect = json.RawMessage(bytes)
+		}
+	}
+
+	if val, exists := m["start"]; exists && val != nil {
+		if num, ok := val.(float64); ok { 
+			startVal := int64(num)
+			s.Start = &startVal
+		}
+	}
+	if val, exists := m["end"]; exists && val != nil {
+		if num, ok := val.(float64); ok {
+			endVal := int64(num)
+			s.End = &endVal
+		}
+	}
+	
+	return s
+}
+
+// Print formatted output for all metrics with unformatted raw epoch timestamps
 func printStatusTable(statuses []stm.MetroLineStatus) {
 	if len(statuses) == 0 {
 		fmt.Println("No status information available")
@@ -80,14 +113,31 @@ func printStatusTable(statuses []stm.MetroLineStatus) {
 
 	w := tabwriter.NewWriter(os.Stdout, 0, 0, 4, ' ', 0)
 
-	// Print header row
-	fmt.Fprintln(w, "LINE\tSTATUS\tMESSAGE")
+	fmt.Fprintln(w, "LINE\tSTATUS\tCAUSE\tEFFECT\tSTART\tEND\tMESSAGE")
 
-	// Print lines
 	for _, status := range statuses {
 		lineName := status.Line
 		if len(lineName) > 0 {
 			lineName = strings.ToUpper(lineName[:1]) + lineName[1:]
+		}
+
+		causeStr := strings.Trim(string(status.Cause), `"'`)
+		if causeStr == "" || causeStr == "null" || causeStr == "{}" {
+			causeStr = "-"
+		}
+		effectStr := strings.Trim(string(status.Effect), `"'`)
+		if effectStr == "" || effectStr == "null" || effectStr == "{}" {
+			effectStr = "-"
+		}
+
+		startStr := "-"
+		if status.Start != nil {
+			startStr = fmt.Sprintf("%d", *status.Start)
+		}
+		
+		endStr := "-"
+		if status.End != nil {
+			endStr = fmt.Sprintf("%d", *status.End)
 		}
 
 		msg := strings.TrimSpace(status.Message)
@@ -95,7 +145,7 @@ func printStatusTable(statuses []stm.MetroLineStatus) {
 			msg = "-"
 		}
 
-		fmt.Fprintf(w, "%s\t%s\t%s\n", lineName, status.Status, msg)
+		fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", lineName, status.Status, causeStr, effectStr, startStr, endStr, msg)
 	}
 
 	w.Flush()
