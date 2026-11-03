@@ -12,7 +12,7 @@ func readToken() (string, error) {
 	// read token file to send authentication through GET /arrivals request
 	tokenBytes, err := os.ReadFile(tokenPath)
 	if err != nil {
-		return "", fmt.Errorf("Not logged in to a session.")
+		return "", fmt.Errorf("Unauthorized request for unauthenticated user.")
 	}
 
 	// retrieve token data

@@ -59,7 +59,7 @@ func TestID003RunAccessibility(t *testing.T) {
 		{"unavailable data", "Snowdon", "test-token", "", "An error has occurred; accessibility information is unavailable for this station."},
 		{"unknown station", "Unknown-Station", "test-token", "", "Station not found."},
 		{"invalid session", "Berri-UQAM", "invalid-token", "", "Unauthorized request for unauthenticated user."},
-		{"no local session", "Berri-UQAM", "", "", "Not logged in to a session."},
+		{"no local session", "Berri-UQAM", "", "", "Unauthorized request for unauthenticated user."},
 		{"encoded station name", "Station & métro", "test-token", "This station has elevator access only.", ""},
 		{"empty station", "", "test-token", "", "missing required query parameter: station"},
 	} {

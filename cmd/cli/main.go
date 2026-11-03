@@ -36,6 +36,9 @@ func main() {
 	case "accessibility":
 		err = cli.RunAccessibility(client)
 
+	case "status":
+		err = cli.RunStatus(client)
+
 	default:
 		err = fmt.Errorf("Invalid subcommand.")
 	}
