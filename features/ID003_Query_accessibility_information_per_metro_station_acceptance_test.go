@@ -157,7 +157,6 @@ func (tc *accessibilityTestContext) setStation(station string) error {
 	return nil
 }
 
-
 // Accessibility request
 
 func (tc *accessibilityTestContext) requestAccessibility() error {

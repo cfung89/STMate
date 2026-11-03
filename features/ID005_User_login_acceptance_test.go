@@ -165,17 +165,17 @@ func InitializeLoginScenario(scenario *godog.ScenarioContext) {
 	scenario.Step(`^the user is not logged in$`, tc.userIsNotLoggedIn)
 	scenario.Step(`^the following registered users exist in the STMate system:$`, tc.registeredUsersExist)
 
-	scenario.Step(`^the user attempts to log in with the email address (.*) and the password (.*)$`,tc.attemptLogin,)
-	scenario.Step(`^the user attempts to log in with the email (.*) and the password (.*)$`,tc.attemptLogin,)
+	scenario.Step(`^the user attempts to log in with the email address (.*) and the password (.*)$`, tc.attemptLogin)
+	scenario.Step(`^the user attempts to log in with the email (.*) and the password (.*)$`, tc.attemptLogin)
 
 	scenario.Step(`^(.*) exists$`, tc.emailExists)
 	scenario.Step(`^(.*) does not exist$`, tc.emailDoesNotExist)
 
-	scenario.Step(`^(.*) matches the password for (.*)$`,tc.passwordMatches,)
-	scenario.Step(`^(.*) does not match the password for (.*)$`,tc.passwordDoesNotMatch,)
+	scenario.Step(`^(.*) matches the password for (.*)$`, tc.passwordMatches)
+	scenario.Step(`^(.*) does not match the password for (.*)$`, tc.passwordDoesNotMatch)
 
-	scenario.Step(`^the system succeeds with message (.*)$`,tc.loginSucceedsWithMessage,)
-	scenario.Step(`^the error (.*) shall be raised$`,tc.errorShallBeRaised,)
+	scenario.Step(`^the system succeeds with message (.*)$`, tc.loginSucceedsWithMessage)
+	scenario.Step(`^the error (.*) shall be raised$`, tc.errorShallBeRaised)
 	scenario.Step(`^the user remains logged out$`, tc.userRemainsLoggedOut)
 
 	scenario.Step(`^the  field is empty$`, tc.emailFieldIsEmpty)

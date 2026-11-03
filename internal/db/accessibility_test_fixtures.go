@@ -9,7 +9,7 @@ type AccessibilityFixture struct {
 }
 
 type AccessibilityTestFixtures struct {
-    Stations map[string]AccessibilityFixture
+	Stations map[string]AccessibilityFixture
 }
 
 func CreateAccessibilityFixtures() AccessibilityTestFixtures {

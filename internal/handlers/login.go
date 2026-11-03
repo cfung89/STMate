@@ -26,7 +26,7 @@ func LoginHandler(users *db.UserStore, sessions *db.SessionStore) http.HandlerFu
 			return
 		}
 		input.Email = strings.ToLower(strings.TrimSpace(input.Email))
-		
+
 		if input.Email == "" {
 			WriteJSONError(w, "Please enter your email.", http.StatusBadRequest)
 			return
