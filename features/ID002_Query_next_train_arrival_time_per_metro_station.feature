@@ -11,12 +11,6 @@ Feature: Query next train arrival time per metro station
       | Station B | green  | Honoré-Beaugrand | Angrignon                          |
       | Station B | yellow | Berri-UQAM       | Longueuil-Université-de-Sherbrooke |
     And all query times and scheduled arrival times use the "America/Toronto" timezone
-    And the published service periods are:
-      | line   | opens_at         | closes_at        |
-      | green  | 2026-10-05 05:00 | 2026-10-06 01:00 |
-      | yellow | 2026-10-05 05:00 | 2026-10-06 01:00 |
-      | green  | 2026-10-06 05:00 | 2026-10-07 01:00 |
-      | yellow | 2026-10-06 05:00 | 2026-10-07 01:00 |
     And published timetables are available with no scheduled arrivals unless specified
     And user "John" exists in STMate
 
@@ -69,9 +63,9 @@ Feature: Query next train arrival time per metro station
       | Longueuil-Université-de-Sherbrooke | 2026-10-05 10:03 |
     And the displayed arrival table is:
       | Berri-UQAM | Longueuil-Université-de-Sherbrooke |
-      | 10:01      | 10:03                            |
-      |            |                                  |
-      |            |                                  |
+      | 10:01      | 10:03                              |
+      |            |                                    |
+      |            |                                    |
 
   Scenario: Request arrivals at an interchange without selecting a line (Alternate Flow)
     Given user "John" is logged in to STMate
@@ -85,7 +79,7 @@ Feature: Query next train arrival time per metro station
     And no arrival table is displayed
     And the result is not an error or an empty-schedule result
 
-  Scenario: Return fewer than three arrivals without using the next service period (Alternate Flow)
+  Scenario: Return fewer than three arrivals without using next-morning arrivals (Alternate Flow)
     Given user "John" is logged in to STMate
     And the query time is "2026-10-05 10:00"
     And the published schedule for station "Station A" on line "green" contains:
@@ -131,7 +125,7 @@ Feature: Query next train arrival time per metro station
       | Honoré-Beaugrand  | Angrignon          |
       | Angrignon         | Honoré-Beaugrand   |
 
-  Scenario: Return two empty schedules during open service (Alternate Flow)
+  Scenario: Return two empty schedules when no arrivals remain (Alternate Flow)
     Given user "John" is logged in to STMate
     And the query time is "2026-10-05 10:00"
     And the published schedule for station "Station A" on line "green" contains:
@@ -145,29 +139,46 @@ Feature: Query next train arrival time per metro station
     And no arrival times are displayed
     And the request succeeds without an error
 
-  Scenario Outline: Return empty schedules while service is closed (Alternate Flow)
+  Scenario Outline: Show the next arrivals while service is closed (Alternate Flow)
     Given user "John" is logged in to STMate
     And the query time is <query_time>
     And the published schedule for station "Station A" on line "green" contains:
       | destination      | arrival_at       |
+      | Honoré-Beaugrand | 2026-10-05 05:15 |
       | Honoré-Beaugrand | 2026-10-05 05:05 |
-      | Angrignon        | 2026-10-05 05:10 |
+      | Honoré-Beaugrand | 2026-10-05 05:10 |
+      | Angrignon        | 2026-10-05 05:17 |
+      | Angrignon        | 2026-10-05 05:07 |
+      | Angrignon        | 2026-10-05 05:12 |
+      | Honoré-Beaugrand | 2026-10-06 05:15 |
       | Honoré-Beaugrand | 2026-10-06 05:05 |
-      | Angrignon        | 2026-10-06 05:10 |
+      | Honoré-Beaugrand | 2026-10-06 05:10 |
+      | Angrignon        | 2026-10-06 05:17 |
+      | Angrignon        | 2026-10-06 05:07 |
+      | Angrignon        | 2026-10-06 05:12 |
     When user "John" requests scheduled arrivals for station "Station A" on line "green"
-    Then the returned schedule for destination "Honoré-Beaugrand" is empty
-    And the returned schedule for destination "Angrignon" is empty
-    And "No trains scheduled" is displayed for station "Station A" on line "green"
-    And no arrival times are displayed
+    Then the returned schedule for station "Station A" on line "green" contains exactly:
+      | destination      | arrival_at           |
+      | Honoré-Beaugrand | <service_date> 05:05 |
+      | Honoré-Beaugrand | <service_date> 05:10 |
+      | Honoré-Beaugrand | <service_date> 05:15 |
+      | Angrignon        | <service_date> 05:07 |
+      | Angrignon        | <service_date> 05:12 |
+      | Angrignon        | <service_date> 05:17 |
+    And the displayed arrival table is:
+      | Honoré-Beaugrand | Angrignon |
+      | 05:05            | 05:07     |
+      | 05:10            | 05:12     |
+      | 05:15            | 05:17     |
     And the request succeeds without an error
 
     Examples:
-      | query_time       |
-      | 2026-10-05 04:59 |
-      | 2026-10-06 01:00 |
-      | 2026-10-06 02:00 |
+      | query_time       | service_date |
+      | 2026-10-05 04:59 | 2026-10-05   |
+      | 2026-10-06 01:00 | 2026-10-06   |
+      | 2026-10-06 02:00 | 2026-10-06   |
 
-  Scenario: Order arrivals across midnight within the same service period (Alternate Flow)
+  Scenario: Order arrivals across midnight (Alternate Flow)
     Given user "John" is logged in to STMate
     And the query time is "2026-10-05 23:58"
     And the published schedule for station "Station A" on line "green" contains:
@@ -196,7 +207,7 @@ Feature: Query next train arrival time per metro station
       | 00:04            | 00:06     |
       | 00:09            | 00:11     |
 
-  Scenario: Reject a request for an unknown station (Error Flow)
+    Scenario: Reject a request for an unknown station (Error Flow)
     Given user "John" is logged in to STMate
     And the query time is "2026-10-05 10:00"
     When user "John" requests scheduled arrivals for station "Station X" without selecting a line

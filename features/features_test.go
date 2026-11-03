@@ -19,6 +19,17 @@ func TestFeatures(t *testing.T) {
 
 	id001Failed := suiteID001.Run() != 0
 
+	// Run ID002
+	suiteID002 := godog.TestSuite{
+		ScenarioInitializer: InitializeArrivalsScenario,
+		Options: &godog.Options{
+			Format: "pretty",
+			Paths:  []string{"ID002_Query_next_train_arrival_time_per_metro_station.feature"},
+		},
+	}
+
+	id002Failed := suiteID002.Run() != 0
+
 	// Run ID003
 	suiteID003 := godog.TestSuite{
 		ScenarioInitializer: InitializeAccessibilityScenario,
@@ -52,7 +63,7 @@ func TestFeatures(t *testing.T) {
 
 	id005Failed := suiteID005.Run() != 0
 
-	if id001Failed || id003Failed || id004Failed || id005Failed {
+	if id001Failed || id002Failed || id003Failed || id004Failed || id005Failed {
 		t.Fatal("Godog scenarios failed")
 	}
 }
