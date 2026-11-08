@@ -9,8 +9,8 @@ Feature: Report a metro incident
       | station   | line   | destination_1    | destination_2 |
       | Station A | green  | Honoré-Beaugrand | Angrignon     |
     And the metro network contains the following incident types:
-      | IncidentType                                          |
-      | Passenger behavior (Aggression / Harassment)          |
+      | incident_type                                         |
+      | Passenger behavior (aggression / harassment)          |
       | Consumption (drugs, alcohol, cigarettes)              |
       | Other passenger issues (vandalism, person in distress)|
       | Solicitation or loitering                             |
@@ -20,20 +20,20 @@ Feature: Report a metro incident
 
   Scenario Outline: Authorized user reports a standard metro incident without extra details (Normal Flow)
     Given user "John" is logged in to STMate
-    When the user reports the incident "<IncidentType>" for station "<Station>"
+    When the user reports the incident <incident_type> for station <station>
     Then the system succeeds with message "The incident was successfully reported."
 
     Examples:
-      | IncidentType                                          | Station   |
-      | Passenger behavior (Aggression / Harassment)          | Station A |
+      | incident_type                                         | station   |
+      | Passenger behavior (aggression / harassment)          | Station A |
       | Consumption (drugs, alcohol, cigarettes)              | Station A |
-      | Other passenger issues (Vandalism, person in distress)| Station A |
+      | Other passenger issues (vandalism, person in distress)| Station A |
       | Solicitation or loitering                             | Station A |
       | Infrastructure or equipment hazard                    | Station A |
 
   Scenario: Authorized user reports a standard incident with optional context details (Normal Flow)
     Given user "John" is logged in to STMate
-    When the user reports the incident "Passenger behavior (Aggression / Harassment)" for station "Station A" with the optional message "In the northbound train, middle car"
+    When the user reports the incident "Passenger behavior (aggression / harassment)" for station "Station A" with the optional message "In the northbound train, middle car"
     Then the system succeeds with message "The incident was successfully reported."
 
   Scenario: Authorized user reports an "Other" incident with a required custom message (Normal Flow)
