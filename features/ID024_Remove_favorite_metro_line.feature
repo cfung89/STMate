@@ -1,10 +1,10 @@
-@ID024 @SprintA
+@ID024 @SprintB
 Feature: Remove favorite metro line
   As an STMate user,
-  I would like to remove a metro line from my favorites
+  I would like to remove a metro line from my favorites,
   So that I can manage my list of favorite metro lines
 
-  Scenario: User removes a favorite metro line (Normal Flow)
+  Scenario: Authorized user removes a favorite metro line (Normal Flow)
     Given user "John" is logged in to STMate
     And user "John" has the following favorite metro lines:
       | line  |
@@ -13,7 +13,7 @@ Feature: Remove favorite metro line
     Then the system succeeds with message "Favorite metro line green removed successfully."
     And the user's favorite metro lines are empty
 
-  Scenario: User removes a favorite metro line while having other favorite metro lines (Alternate Flow)
+  Scenario: Authorized user removes a favorite metro line while having other favorite metro lines (Alternate Flow)
     Given user "John" is logged in to STMate
     And user "John" has the following favorite metro lines:
       | line   |
@@ -27,7 +27,7 @@ Feature: Remove favorite metro line
       | green  |
       | yellow |
 
-  Scenario: User attempts to remove a metro line that is not in their favorites (Error Flow)
+  Scenario: Authorized user attempts to remove a metro line that is not in their favorites (Error Flow)
     Given user "John" is logged in to STMate
     And user "John" has the following favorite metro lines:
       | line  |
@@ -36,7 +36,7 @@ Feature: Remove favorite metro line
     Then the error "This metro line is not in your favorites." shall be raised
     And the user's favorite metro lines remain unchanged
 
-  Scenario: User attempts to remove an unknown metro line (Error Flow)
+  Scenario: Authorized user attempts to remove an unknown metro line (Error Flow)
     Given user "John" is logged in to STMate
     When user "John" removes the favorite metro line "pink"
     Then the error "Unknown metro line." shall be raised

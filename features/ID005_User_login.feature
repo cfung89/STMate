@@ -1,8 +1,8 @@
 @ID005 @SprintA
 Feature: User login
-As a registered STMate user,
-I would like to login into the STMate user system,
-So that I can access the user utilities of STMate
+  As a registered STMate user,
+  I would like to login into the STMate user system,
+  So that I can access the user utilities of STMate
 
   Background:
     Given a new user
