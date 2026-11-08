@@ -1,60 +1,67 @@
-@ID029 @draft
+@ID029 @SprintB
 Feature: Plan a transit route
-  As a transit rider
-  I want to plan a route from my origin to my destination
-  So that I know how to reach my destination using public transit.
+  As a transit rider,
+  I want to create and manage custom transit routes between any two stations,
+  So that I can easily reference my personal saved routes.
 
   Background:
-    Given the following transit services are available for route planning:
-      | service | origin | destination |
-      | Route 1 | Stop A | Stop B      |
-      | Route 1 | Stop B | Stop C      |
-      | Route 2 | Stop C | Stop D      |
-    And these transit services operate in both directions
-    And "Stop E" is a recognized stop with no connection to these services
-    And a rider is logged in to STMate
+    Given the following registered users exist in the STMate system:
+      | username | email         | password    |
+      | Jane     | jane@mail.com | securePass1 |
+    And "Stop E" is a recognized stop in the system
 
-  Scenario: Plan a direct journey (Normal Flow)
-    When a rider plans a transit route from "Stop A" to "Stop C"
-    Then the journey starts at "Stop A" and ends at "Stop C"
-    And the journey contains the following transit legs in order:
-      | service | origin | destination |
-      | Route 1 | Stop A | Stop C      |
-    And the journey requires 0 transfers
+  Scenario: Authorized user successfully creates a custom transit route (Normal Flow)
+    Given user "Jane" is logged in to STMate
+    And user "Jane" has no saved transit routes
+    When user "Jane" creates a transit route with origin "Stop A" and destination "Stop C"
+    Then the system succeeds with message "Transit route from Stop A to Stop C created successfully."
+    And the user's saved transit routes are:
+      | route_id | origin | destination |
+      | 1        | Stop A | Stop C      |
 
-  Scenario: Plan a journey requiring a transfer (Alternate Flow)
-    When a rider plans a transit route from "Stop A" to "Stop D"
-    Then the journey starts at "Stop A" and ends at "Stop D"
-    And the journey contains the following transit legs in order:
-      | service | origin | destination |
-      | Route 1 | Stop A | Stop C      |
-      | Route 2 | Stop C | Stop D      |
-    And the journey requires 1 transfer
+  Scenario: Authorized user successfully creates a custom transit route while having other saved routes (Alternate Flow)
+    Given user "Jane" is logged in to STMate
+    And user "Jane" has the following saved transit routes:
+      | route_id | origin | destination |
+      | 1        | Stop A | Stop C      |
+    When user "Jane" creates a transit route with origin "Stop B" and destination "Stop D"
+    Then the system succeeds with message "Transit route from Stop B to Stop D created successfully."
+    And the user's saved transit routes are:
+      | route_id | origin | destination |
+      | 1        | Stop A | Stop C      |
+      | 2        | Stop B | Stop D      |
 
-  Scenario Outline: Reject an unrecognized stop (Error Flow)
-    When a rider plans a transit route from "<origin>" to "<destination>"
-    Then the rider is informed that "<unknown>" is not a recognized stop
-    And no journey is returned
+  Scenario Outline: Authorized user attempts to create a route with an unrecognized stop (Error Flow)
+    Given user "Jane" is logged in to STMate
+    When user "Jane" creates a transit route with origin <origin> and destination <destination>
+    Then the error <error> shall be raised
+    And no new transit route is created
 
     Examples:
-      | origin       | destination  | unknown      |
-      | Unknown stop | Stop C       | Unknown stop |
-      | Stop A       | Unknown stop | Unknown stop |
+      | origin       | destination | error                                      |
+      | Unknown Stop | Stop C      | Invalid route origin Unknown Stop.         |
+      | Stop A       | Unknown Stop| Invalid route destination Unknown Stop.    |
 
-  Scenario: No transit connection exists (Alternate Flow)
-    When a rider plans a transit route from "Stop A" to "Stop E"
-    Then the rider is informed that no transit connection exists between "Stop A" and "Stop E"
-    And no journey is returned
+  Scenario: Authorized user attempts to create a duplicate route already in their saved routes (Error Flow)
+    Given user "Jane" is logged in to STMate
+    And user "Jane" has the following saved transit routes:
+      | route_id | origin | destination |
+      | 1        | Stop A | Stop C      |
+    When user "Jane" creates a transit route with origin "Stop A" and destination "Stop C"
+    Then the error "This transit route is already in your saved routes." shall be raised
+    And the user's saved transit routes remain unchanged
 
-  Scenario: The destination is the origin (Alternate Flow)
-    When a rider plans a transit route from "Stop A" to "Stop A"
-    Then the rider is informed that they are already at their destination
-    And no journey is returned
+  Scenario: Authorized user attempts to create a route where destination is the origin (Error Flow)
+    Given user "Jane" is logged in to STMate
+    When user "Jane" creates a transit route with origin "Stop A" and destination "Stop A"
+    Then the error "Origin and destination cannot be the same." shall be raised
+    And no new transit route is created
 
-  Scenario Outline: Require both journey endpoints (Error Flow)
-    When a rider plans a transit route from "<origin>" to "<destination>"
-    Then the rider is informed that both an origin and a destination are required
-    And no journey is returned
+  Scenario Outline: Authorized user attempts to create a route with missing endpoints (Error Flow)
+    Given user "Jane" is logged in to STMate
+    When user "Jane" creates a transit route with origin <origin> and destination <destination>
+    Then the error "Both an origin and a destination are required." shall be raised
+    And no new transit route is created
 
     Examples:
       | origin | destination |
@@ -62,29 +69,8 @@ Feature: Plan a transit route
       | Stop A |             |
       |        |             |
 
-  Scenario: Plan a journey requiring multiple transfers (Alternate Flow)
-    Given the following additional transit services are available for route planning:
-      | service | origin | destination |
-      | Route 3 | Stop D | Stop F      |
-    When a rider plans a transit route from "Stop A" to "Stop F"
-    Then the journey starts at "Stop A" and ends at "Stop F"
-    And the journey contains the following transit legs in order:
-      | service | origin | destination |
-      | Route 1 | Stop A | Stop C      |
-      | Route 2 | Stop C | Stop D      |
-      | Route 3 | Stop D | Stop F      |
-    And the journey requires 2 transfers
-
-  Scenario: Plan a journey in the reverse direction (Alternate Flow)
-    When a rider plans a transit route from "Stop C" to "Stop A"
-    Then the journey starts at "Stop C" and ends at "Stop A"
-    And the journey contains the following transit legs in order:
-      | service | origin | destination |
-      | Route 1 | Stop C | Stop A      |
-    And the journey requires 0 transfers
-
-  Scenario: Reject a route request from an unauthenticated rider (Error Flow)
-    Given the rider is not logged in to STMate
-    When a rider plans a transit route from "Stop A" to "Stop C"
-    Then the rider is informed that they must log in to plan a transit route
-    And no journey is returned
+  Scenario: Unauthenticated user attempts to create a transit route (Error Flow)
+    Given user is not logged in to STMate
+    When user creates a transit route with origin "Stop A" and destination "Stop C"
+    Then the error "Unauthorized request for unauthenticated user." shall be raised
+    And no new transit route is created
