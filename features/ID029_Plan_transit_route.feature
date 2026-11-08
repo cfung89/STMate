@@ -8,7 +8,6 @@ Feature: Plan a transit route
     Given the following registered users exist in the STMate system:
       | username | email         | password    |
       | Jane     | jane@mail.com | securePass1 |
-    And "Stop E" is a recognized stop in the system
 
   Scenario: Authorized user successfully creates a custom transit route (Normal Flow)
     Given user "Jane" is logged in to STMate
