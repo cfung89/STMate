@@ -12,8 +12,8 @@ Feature: Report a metro incident
       | incident_type                                         |
       | Passenger behavior (aggression / harassment)          |
       | Consumption (drugs, alcohol, cigarettes)              |
-      | Other passenger issues (vandalism, person in distress)|
       | Solicitation or loitering                             |
+      | Other passenger issues (vandalism, person in distress)|
       | Infrastructure or equipment hazard                    |
       | Other (please specify)                                |
     And user "John" exists in STMate

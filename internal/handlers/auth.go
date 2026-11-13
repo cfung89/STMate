@@ -1,11 +1,13 @@
 package handlers
 
 import (
+	"context"
 	"crypto/pbkdf2"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -14,21 +16,32 @@ import (
 	"github.com/cfung89/stmate/internal/model"
 )
 
+const sessionKey string = "session"
+
+var errUnauthorized = errors.New("Unauthorized request for unauthenticated user.")
+
 // Authentication middleware
 // Checks the session before running a protected handler.
-func RequireLogin(sessions *db.SessionStore, next http.HandlerFunc) http.HandlerFunc {
+func RequireLogin(sessions *db.SessionStore, errorFunc func(w http.ResponseWriter, message string, status int), next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		parts := strings.Fields(r.Header.Get("Authorization"))
 		if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
-			WriteJSONError(w, "Unauthorized request for unauthenticated user.", http.StatusUnauthorized)
+			errorFunc(w, errUnauthorized.Error(), http.StatusUnauthorized)
 			return
 		}
-		if _, err := sessions.Validate(model.Token(parts[1])); err != nil {
-			WriteJSONError(w, "Unauthorized request for unauthenticated user.", http.StatusUnauthorized)
+		session, err := sessions.Validate(model.Token(parts[1]))
+		if err != nil {
+			errorFunc(w, errUnauthorized.Error(), http.StatusUnauthorized)
 			return
 		}
-		next(w, r)
+		ctx := context.WithValue(r.Context(), sessionKey, session)
+		next(w, r.WithContext(ctx))
 	}
+}
+
+func GetSessionFromContext(ctx context.Context) (*model.Session, bool) {
+	session, ok := ctx.Value(sessionKey).(*model.Session)
+	return session, ok
 }
 
 func hashPassword(password string) (string, error) {

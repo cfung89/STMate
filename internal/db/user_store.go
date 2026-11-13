@@ -71,6 +71,38 @@ func (s *UserStore) Add(user model.User) error {
 	return nil
 }
 
+// UpdateAccount changes one field without replacing the user's other information.
+func (s *UserStore) UpdateAccount(id uuid.UUID, field, value string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	user, exists := s.users[id]
+	if !exists {
+		return errors.New("User does not exist.")
+	}
+	previous := user
+	switch field {
+	case "name":
+		user.Name = value
+	case "email":
+		for otherID, other := range s.users {
+			if otherID != id && strings.EqualFold(other.Email, value) {
+				return ErrEmailExists
+			}
+		}
+		user.Email = value
+	case "password":
+		user.PasswordHash = value
+	default:
+		return errors.New("Invalid account field.")
+	}
+	s.users[id] = user
+	if err := s.save(); err != nil {
+		s.users[id] = previous
+		return err
+	}
+	return nil
+}
+
 func (s *UserStore) save() error {
 	return writeDB(s.filePath, s.users)
 }
