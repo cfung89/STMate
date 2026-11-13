@@ -72,6 +72,18 @@ func run(isTestMode bool, mockTimeStr string) error {
 	defer cancel()
 	sessionStore.StartJanitor(ctxWithCancel, PURGE_INTERVAL)
 
+	// Start Incident store DB
+	var incidentPath string
+	if isTestMode {
+		incidentPath = filepath.Join(DB_DIR, "incidents_test.json")
+	} else {
+		incidentPath = filepath.Join(DB_DIR, "incidents.json")
+	}
+	incidentStore, err := db.NewIncidentStore(incidentPath)
+	if err != nil {
+		return err
+	}
+
 	// Get Schedule from DB
 	schedule, err := stm.GetSchedule(filepath.Join(DB_DIR, "schedule.json"))
 	if err != nil {
@@ -103,6 +115,7 @@ func run(isTestMode bool, mockTimeStr string) error {
 	serverData := &server.ServerData{
 		UserStore:         userStore,
 		SessionStore:      sessionStore,
+		IncidentStore:     incidentStore,
 		MetroStatusReader: stm.GetMetroLineStatuses,
 		Accessibility:     accessibility,
 		Schedule:          schedule,

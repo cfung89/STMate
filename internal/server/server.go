@@ -12,6 +12,7 @@ import (
 type ServerData struct {
 	UserStore         *db.UserStore
 	SessionStore      *db.SessionStore
+	IncidentStore      *db.IncidentStore
 	MetroStatusReader func() ([]stm.MetroLineStatus, error)
 	Accessibility     stm.AccessibilityMap
 	Schedule          *stm.Schedule
