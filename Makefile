@@ -17,7 +17,13 @@ testv: fmt
 	go test -v -race ./...
 
 testf:
-	go test -v -count=1 ./features/...
+	go test -v -count=1 ./features
+
+testfa:
+	go test -v -count=1 ./features -run TestSprintA
+
+testfb:
+	go test -v -count=1 ./features -run TestSprintB
 
 testc:
 	go test -race -count=1 ./...
