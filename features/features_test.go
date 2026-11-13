@@ -3,17 +3,18 @@ package features
 import (
 	"testing"
 
+	"github.com/cfung89/stmate/features/sprinta"
 	"github.com/cucumber/godog"
 )
 
-func TestFeatures(t *testing.T) {
+func TestSprintA(t *testing.T) {
 	// Run ID001
 	id001Failed := !t.Run("ID001_Add_new_user", func(t *testing.T) {
 		suite := godog.TestSuite{
-			ScenarioInitializer: InitializeAddUserScenario,
+			ScenarioInitializer: sprinta.InitializeAddUserScenario,
 			Options: &godog.Options{
 				Format:   "pretty",
-				Paths:    []string{"ID001_Add_new_user.feature"},
+				Paths:    []string{"sprinta/ID001_Add_new_user.feature"},
 				TestingT: t,
 			},
 		}
@@ -25,10 +26,10 @@ func TestFeatures(t *testing.T) {
 	// Run ID002
 	id002Failed := !t.Run("ID002_Query_Arrivals", func(t *testing.T) {
 		suite := godog.TestSuite{
-			ScenarioInitializer: InitializeArrivalsScenario,
+			ScenarioInitializer: sprinta.InitializeArrivalsScenario,
 			Options: &godog.Options{
 				Format:   "pretty",
-				Paths:    []string{"ID002_Query_next_train_arrival_time_per_metro_station.feature"},
+				Paths:    []string{"sprinta/ID002_Query_next_train_arrival_time_per_metro_station.feature"},
 				TestingT: t,
 			},
 		}
@@ -40,10 +41,10 @@ func TestFeatures(t *testing.T) {
 	// Run ID003
 	id003Failed := !t.Run("ID003_Query_Accessibility", func(t *testing.T) {
 		suite := godog.TestSuite{
-			ScenarioInitializer: InitializeAccessibilityScenario,
+			ScenarioInitializer: sprinta.InitializeAccessibilityScenario,
 			Options: &godog.Options{
 				Format:   "pretty",
-				Paths:    []string{"ID003_Query_accessibility_information_per_metro_station.feature"},
+				Paths:    []string{"sprinta/ID003_Query_accessibility_information_per_metro_station.feature"},
 				TestingT: t,
 			},
 		}
@@ -55,10 +56,10 @@ func TestFeatures(t *testing.T) {
 	// Run ID004
 	id004Failed := !t.Run("ID004_Query_Metro_Status", func(t *testing.T) {
 		suite := godog.TestSuite{
-			ScenarioInitializer: InitializeMetroStatusScenario,
+			ScenarioInitializer: sprinta.InitializeMetroStatusScenario,
 			Options: &godog.Options{
 				Format:   "pretty",
-				Paths:    []string{"ID004_Query_status_of_metro_lines.feature"},
+				Paths:    []string{"sprinta/ID004_Query_status_of_metro_lines.feature"},
 				TestingT: t,
 			},
 		}
@@ -70,10 +71,10 @@ func TestFeatures(t *testing.T) {
 	// Run ID005
 	id005Failed := !t.Run("ID005_User_Login", func(t *testing.T) {
 		suite := godog.TestSuite{
-			ScenarioInitializer: InitializeLoginScenario,
+			ScenarioInitializer: sprinta.InitializeLoginScenario,
 			Options: &godog.Options{
 				Format:   "pretty",
-				Paths:    []string{"ID005_User_login.feature"},
+				Paths:    []string{"sprinta/ID005_User_login.feature"},
 				TestingT: t,
 			},
 		}
@@ -86,4 +87,7 @@ func TestFeatures(t *testing.T) {
 	if id001Failed || id002Failed || id003Failed || id004Failed || id005Failed {
 		t.Fatal("One or more Godog test suites failed")
 	}
+}
+
+func TestSprintB(t *testing.T) {
 }
