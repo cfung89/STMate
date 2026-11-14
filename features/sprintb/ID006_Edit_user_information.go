@@ -11,7 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	
+
 	"github.com/cfung89/stmate/internal/db"
 	"github.com/cfung89/stmate/internal/server"
 	"github.com/cucumber/godog"
@@ -132,7 +132,6 @@ func (tc *testContext) registerUser(name, email, password string) error {
 
 // Account update helper
 
-
 func (tc *testContext) patchAccount(payload map[string]string) error {
 	bodyBytes, err := json.Marshal(payload)
 	if err != nil {
@@ -208,7 +207,6 @@ func InitializeEditUserInformationScenario(scenario *godog.ScenarioContext) {
 	})
 }
 
-
 // Existing users setup
 
 func (tc *testContext) registeredUsersExist(users *godog.Table) error {
@@ -226,7 +224,6 @@ func (tc *testContext) registeredUsersExist(users *godog.Table) error {
 		name := row.Cells[0].Value
 		email := row.Cells[1].Value
 		password := row.Cells[2].Value
-
 
 		if err := tc.registerUser(name, email, password); err != nil {
 			return err
@@ -296,7 +293,6 @@ func (tc *testContext) userIsNotLoggedIn() error {
 	tc.currentUser = userRecord{}
 	return nil
 }
-
 
 // Update steps
 
