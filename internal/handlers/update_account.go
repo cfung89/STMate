@@ -46,7 +46,7 @@ func UpdateAccountHandler(users *db.UserStore) http.HandlerFunc {
 		if req.Name != nil {
 			value := strings.TrimSpace(*req.Name)
 			if value == "" {
-				http.Error(w, "Name not required.", http.StatusBadRequest)
+				http.Error(w, "Name is required.", http.StatusBadRequest)
 				return
 			}
 			if err := users.UpdateAccount(user.ID, "name", value); err != nil {

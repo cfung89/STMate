@@ -39,8 +39,8 @@ func RequireLogin(sessions *db.SessionStore, errorFunc func(w http.ResponseWrite
 	}
 }
 
-func GetSessionFromContext(ctx context.Context) (*model.Session, bool) {
-	session, ok := ctx.Value(sessionKey).(*model.Session)
+func GetSessionFromContext(ctx context.Context) (model.Session, bool) {
+	session, ok := ctx.Value(sessionKey).(model.Session)
 	return session, ok
 }
 

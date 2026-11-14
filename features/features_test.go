@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/cfung89/stmate/features/sprinta"
+	"github.com/cfung89/stmate/features/sprintb"
 	"github.com/cucumber/godog"
 )
 
@@ -90,4 +91,23 @@ func TestSprintA(t *testing.T) {
 }
 
 func TestSprintB(t *testing.T) {
+	// Run ID006
+	id006Failed := !t.Run("ID006_Edit_user_information", func(t *testing.T) {
+		suite := godog.TestSuite{
+			ScenarioInitializer: sprintb.InitializeEditUserInformationScenario,
+			Options: &godog.Options{
+				Format:   "pretty",
+				Paths:    []string{"sprintb/ID006_Edit_user_information.feature"},
+				TestingT: t,
+			},
+		}
+		if suite.Run() != 0 {
+			t.Fail()
+		}
+	})
+
+	// Final check at the end
+	if id006Failed {
+		t.Fatal("One or more Godog test suites failed")
+	}
 }
