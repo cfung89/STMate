@@ -11,7 +11,7 @@ Feature: Edit user information in STMate system
       | Lash     | lash@lash.com  | iHateBebop12 |
 
   Scenario Outline: Authorized user successfully edits account username (Normal Flow)
-    Given user <username> is logged in to STMate
+    Given user "<username>" is logged in to STMate
     When the user changes the username to <new_username>
     Then the system succeeds with the message <message>
     And the username is updated to <new_username>
@@ -22,7 +22,7 @@ Feature: Edit user information in STMate system
       | Lash     | metro          | Username was successfully updated!  |
 
   Scenario Outline: Authorized user successfully edits account password (Normal Flow)
-    Given user <username> is logged in to STMate
+    Given user "<username>" is logged in to STMate
     When the user changes the password to <new_password>
     Then the system succeeds with the message <message>
     And the password is updated to <new_password>
@@ -33,7 +33,7 @@ Feature: Edit user information in STMate system
       | Lash     | metRo234sdf12@ | Password was successfully updated!  |
 
   Scenario Outline: Authorized user successfully edits account email (Normal Flow)
-    Given user <username> is logged in to STMate
+    Given user "<username>" is logged in to STMate
     When the user changes the email to <new_email>
     Then the system succeeds with the message <message>
     And the email is updated to <new_email>
@@ -44,7 +44,7 @@ Feature: Edit user information in STMate system
       | Lash     | lash2@lash.com     | Email was successfully updated!     |
 
   Scenario Outline: Authorized user unsuccessfully edits account email with an invalid email address (Error Flow)
-    Given user <username> is logged in to STMate
+    Given user "<username>" is logged in to STMate
     When the user changes the email to <new_email>
     Then the error <error> shall be raised
 
@@ -66,7 +66,7 @@ Feature: Edit user information in STMate system
     Then the error "Name is required." shall be raised
 
   Scenario Outline: Authorized user unsuccessfully edits account password with an invalid password (Error Flow)
-    Given user <username> is logged in to STMate
+    Given user "<username>" is logged in to STMate
     When user changes the password to <new_password>
     Then the error <error> shall be raised
 
