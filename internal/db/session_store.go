@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/cfung89/stmate/internal/model"
+	"github.com/google/uuid"
 )
 
 var (
@@ -72,6 +73,25 @@ func (s *SessionStore) RevokeSession(token model.Token) error {
 	defer s.mu.Unlock()
 	delete(s.sessions, token)
 	return s.save()
+}
+
+func (s *SessionStore) RevokeUserSessions(userID uuid.UUID) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	removed := make(map[model.Token]model.Session)
+	for token, session := range s.sessions {
+		if session.UserID == userID {
+			removed[token] = session
+			delete(s.sessions, token)
+		}
+	}
+	if err := s.save(); err != nil {
+		for token, session := range removed {
+			s.sessions[token] = session
+		}
+		return err
+	}
+	return nil
 }
 
 // Remove all expired Sessions from the SessionStore.
