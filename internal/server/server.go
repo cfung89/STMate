@@ -30,5 +30,6 @@ func (s *ServerData) NewServer() http.Handler {
 	mux.HandleFunc("GET /accessibility", handlers.RequireLogin(s.SessionStore, handlers.WriteJSONError, handlers.AccessibilityHandler(s.Accessibility)))
 	mux.HandleFunc("GET /metro/status", handlers.RequireLogin(s.SessionStore, handlers.WriteJSONError, handlers.MetroStatusHandler(s.MetroStatusReader)))
 	mux.HandleFunc("GET /metro/status/{line}", handlers.RequireLogin(s.SessionStore, handlers.WriteJSONError, handlers.MetroStatusHandler(s.MetroStatusReader)))
+	mux.HandleFunc("POST /api/incidents", handlers.RequireLogin(s.SessionStore, handlers.WriteJSONError, handlers.CreateIncidentHandler(s.UserStore, s.IncidentStore, s.Schedule)))
 	return mux
 }
