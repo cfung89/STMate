@@ -2,12 +2,15 @@ package handlers
 
 import (
 	"encoding/json"
-	"io"
 	"net/http"
 	"strings"
 
 	"github.com/cfung89/stmate/internal/db"
 )
+
+type DeleteRequest struct {
+	Choice *string `json:"choice"`
+}
 
 func DeleteAccountHandler(users *db.UserStore, sessions *db.SessionStore) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -21,7 +24,7 @@ func DeleteAccountHandler(users *db.UserStore, sessions *db.SessionStore) http.H
 			return
 		}
 
-		var input struct{ Choice string }
+		var input DeleteRequest
 		r.Body = http.MaxBytesReader(w, r.Body, 4096)
 		decoder := json.NewDecoder(r.Body)
 		decoder.DisallowUnknownFields()
@@ -29,14 +32,11 @@ func DeleteAccountHandler(users *db.UserStore, sessions *db.SessionStore) http.H
 			http.Error(w, "Invalid request payload.", http.StatusBadRequest)
 			return
 		}
-		if err := decoder.Decode(&struct{}{}); err != io.EOF {
-			http.Error(w, "Invalid request payload.", http.StatusBadRequest)
-			return
-		}
 
-		message := "Account deletion cancelled."
-		switch strings.ToLower(strings.TrimSpace(input.Choice)) {
+		var message string
+		switch strings.ToLower(strings.TrimSpace(*input.Choice)) {
 		case "cancel":
+			message = "Account deletion cancelled."
 		case "yes":
 			// Revoke access before removing the account.
 			if err := sessions.RevokeUserSessions(session.UserID); err != nil {

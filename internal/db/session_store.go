@@ -75,6 +75,7 @@ func (s *SessionStore) RevokeSession(token model.Token) error {
 	return s.save()
 }
 
+// Remove all sessions relating to a specific User (via user ID).
 func (s *SessionStore) RevokeUserSessions(userID uuid.UUID) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
