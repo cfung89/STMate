@@ -103,6 +103,21 @@ func (s *UserStore) UpdateAccount(id uuid.UUID, field, value string) error {
 	return nil
 }
 
+func (s *UserStore) DeleteAccount(id uuid.UUID) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	user, exists := s.users[id]
+	if !exists {
+		return errors.New("User does not exist.")
+	}
+	delete(s.users, id)
+	if err := s.save(); err != nil {
+		s.users[id] = user
+		return err
+	}
+	return nil
+}
+
 func (s *UserStore) save() error {
 	return writeDB(s.filePath, s.users)
 }

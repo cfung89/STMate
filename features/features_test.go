@@ -106,8 +106,23 @@ func TestSprintB(t *testing.T) {
 		}
 	})
 
+	// Run ID007
+	id007Failed := !t.Run("ID007_Delete_user_account", func(t *testing.T) {
+		suite := godog.TestSuite{
+			ScenarioInitializer: sprintb.InitializeDeleteUserAccountScenario,
+			Options: &godog.Options{
+				Format:   "pretty",
+				Paths:    []string{"sprintb/ID007_Delete_user_account.feature"},
+				TestingT: t,
+			},
+		}
+		if suite.Run() != 0 {
+			t.Fail()
+		}
+	})
+
 	// Final check at the end
-	if id006Failed {
+	if id006Failed || id007Failed {
 		t.Fatal("One or more Godog test suites failed")
 	}
 }
