@@ -12,7 +12,7 @@ import (
 
 // RunReportIncident submits a report using the current login session.
 func RunReportIncident(client *Client) error {
-	cmd := flag.NewFlagSet("report-incident", flag.ContinueOnError)
+	cmd := flag.NewFlagSet("report", flag.ContinueOnError)
 	station := cmd.String("station", "", "Station name.")
 	incidentType := cmd.String("type", "", "Incident type (e.g., 'Infrastructure or equipment hazard').")
 	message := cmd.String("message", "", "Optional details; required for 'Other (please specify)'.")
