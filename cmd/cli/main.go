@@ -30,7 +30,7 @@ func main() {
 	case "logout":
 		err = cli.RunLogout(client)
 
-	case "update":
+	case "update", "update-account":
 		err = cli.RunUpdateAccount(client)
 
 	case "delete", "delete-account":
@@ -44,6 +44,9 @@ func main() {
 
 	case "status":
 		err = cli.RunStatus(client)
+
+	case "report", "report-incident":
+		err = cli.RunReportIncident(client)
 
 	default:
 		err = fmt.Errorf("Invalid subcommand.")

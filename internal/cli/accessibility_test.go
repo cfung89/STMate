@@ -124,6 +124,11 @@ func TestID003RunAccessibilityRequestErrors(t *testing.T) {
 
 func runAccessibilityCommand(t *testing.T, client *Client, args ...string) (string, error) {
 	t.Helper()
+	return runCLICommand(t, client, RunAccessibility, args...)
+}
+
+func runCLICommand(t *testing.T, client *Client, run func(*Client) error, args ...string) (string, error) {
+	t.Helper()
 	reader, writer, err := os.Pipe()
 	if err != nil {
 		t.Fatal(err)
@@ -136,7 +141,7 @@ func runAccessibilityCommand(t *testing.T, client *Client, args ...string) (stri
 		reader.Close()
 		writer.Close()
 	}()
-	commandErr := RunAccessibility(client)
+	commandErr := run(client)
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -145,4 +150,76 @@ func runAccessibilityCommand(t *testing.T, client *Client, args ...string) (stri
 		t.Fatal(err)
 	}
 	return string(output), commandErr
+}
+
+func TestRunReportIncident(t *testing.T) {
+	for _, tc := range []struct {
+		name, token, wantErr string
+		args                 []string
+	}{
+		{"standard", "valid", "", []string{"--station", "Station A", "--type", "Infrastructure or equipment hazard"}},
+		{"other with message", "valid", "", []string{"--station", "Station A", "--type", "Other (please specify)", "--message", "Water leaking"}},
+		{"other missing message", "valid", "A message is required for this incident type.", []string{"--station", "Station A", "--type", "Other (please specify)"}},
+		{"invalid type", "valid", "Invalid incident type.", []string{"--station", "Station A", "--type", "invalid"}},
+		{"unknown station", "valid", "Unknown station.", []string{"--station", "Unknown", "--type", "Infrastructure or equipment hazard"}},
+		{"invalid session", "invalid", "Unauthorized request for unauthenticated user.", []string{"--station", "Station A", "--type", "Infrastructure or equipment hazard"}},
+		{"no session", "", "Unauthorized request for unauthenticated user.", []string{"--station", "Station A", "--type", "Infrastructure or equipment hazard"}},
+		{"missing station", "valid", "missing required flag: --station", nil},
+		{"missing type", "valid", "missing required flag: --type", []string{"--station", "Station A"}},
+		{"unexpected argument", "valid", "Unexpected arguments: extra", []string{"extra"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Chdir(t.TempDir())
+			users, err := db.NewUserStore("users.json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			user := model.NewUser("John", "john@example.com", "unused")
+			if err := users.Add(*user); err != nil {
+				t.Fatal(err)
+			}
+			sessions, err := db.NewSessionStore("sessions.json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := sessions.Add(model.Session{Token: "valid", UserID: user.ID, ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
+				t.Fatal(err)
+			}
+			incidents, err := db.NewIncidentStore("incidents.json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			data := &server.ServerData{UserStore: users, SessionStore: sessions, IncidentStore: incidents, Schedule: &stm.Schedule{Stations: map[string]stm.Station{"a": {Name: "Station A"}}}}
+			srv := httptest.NewServer(data.NewServer())
+			defer srv.Close()
+			if tc.token != "" {
+				if err := writeToken(tokenPath, map[string]string{"token": tc.token}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			output, err := runCLICommand(t, &Client{BaseURL: srv.URL, HTTP: srv.Client()}, RunReportIncident, tc.args...)
+			if tc.wantErr != "" {
+				if err == nil || err.Error() != tc.wantErr || output != "" {
+					t.Fatalf("got output %q, error %v; want %q", output, err, tc.wantErr)
+				}
+				if _, err := os.Stat("incidents.json"); !os.IsNotExist(err) {
+					t.Fatal("failed command persisted an incident")
+				}
+				return
+			}
+			if err != nil || output != "The incident was successfully reported.\n" {
+				t.Fatalf("got output %q, error %v", output, err)
+			}
+			contents, err := os.ReadFile("incidents.json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(string(contents), user.ID.String()) || !strings.Contains(string(contents), "Station A") {
+				t.Fatal("incident was not persisted for the logged-in user")
+			}
+			if tc.name == "other with message" && !strings.Contains(string(contents), "Water leaking") {
+				t.Fatal("message was not persisted")
+			}
+		})
+	}
 }

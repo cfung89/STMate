@@ -6,11 +6,83 @@ import (
 	"path/filepath"
 	"reflect"
 	"testing"
+
+	"github.com/cfung89/stmate/internal/model"
+	"github.com/google/uuid"
 )
 
 type sampleUser struct {
 	ID       string `json:"id"`
 	Username string `json:"username"`
+}
+
+func TestRouteStore(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "routes.json")
+	store, err := NewRouteStore(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	userID := uuid.New()
+	if got := store.GetByUserID(userID); got == nil || len(got) != 0 {
+		t.Fatal("expected an empty route list")
+	}
+	route := *model.NewRoute(userID, "Sherbrooke", "Jean-Drapeau")
+	route.Steps = []model.RouteStep{{Station: "Sherbrooke", Line: "orange", Direction: "Côte-Vertu"}}
+	route.Transfers = 1
+	if err := store.Add(route); err != nil {
+		t.Fatal(err)
+	}
+	other := *model.NewRoute(uuid.New(), route.Origin, route.Destination)
+	if err := store.Add(other); err != nil {
+		t.Fatal("different users must be able to save the same journey:", err)
+	}
+	for _, invalid := range []model.Route{
+		route,
+		*model.NewRoute(userID, " sherbrooke ", "JEAN-DRAPEAU"),
+		*model.NewRoute(userID, " ", "McGill"),
+		*model.NewRoute(userID, "McGill", "mcgill"),
+		*model.NewRoute(uuid.Nil, "McGill", "Peel"),
+	} {
+		if err := store.Add(invalid); err == nil {
+			t.Fatal("expected invalid or duplicate route to be rejected")
+		}
+	}
+	reloaded, err := NewRouteStore(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, saved := range []*RouteStore{store, reloaded} {
+		got, exists := saved.GetByID(route.ID)
+		if !exists || got.UserID != route.UserID || got.Origin != route.Origin || got.Destination != route.Destination || got.Transfers != 1 || !got.CreatedAt.Equal(route.CreatedAt) || !reflect.DeepEqual(got.Steps, route.Steps) {
+			t.Fatal("route did not survive storage and reload")
+		}
+		got.Steps[0].Station = "changed"
+		list := saved.GetByUserID(userID)
+		if len(list) != 1 || list[0].ID != route.ID || list[0].Steps[0].Station != "Sherbrooke" {
+			t.Fatal("user filtering or read isolation failed")
+		}
+		list[0].Steps[0].Station = "changed"
+		got, _ = saved.GetByID(route.ID)
+		if got.Steps[0].Station != "Sherbrooke" {
+			t.Fatal("list exposed stored steps")
+		}
+		if _, exists := saved.GetByID(uuid.New()); exists {
+			t.Fatal("unexpected route for an unknown ID")
+		}
+	}
+	route.Steps[0].Station = "changed"
+	got, _ := store.GetByID(route.ID)
+	if got.Steps[0].Station != "Sherbrooke" {
+		t.Fatal("Add retained the caller's steps")
+	}
+	store.filePath = filepath.Join(path, "blocked.json")
+	failed := *model.NewRoute(userID, "McGill", "Peel")
+	if err := store.Add(failed); err == nil {
+		t.Fatal("expected save failure")
+	}
+	if _, exists := store.GetByID(failed.ID); exists {
+		t.Fatal("failed save left a route in memory")
+	}
 }
 
 func assertExists(t *testing.T, path string) {
