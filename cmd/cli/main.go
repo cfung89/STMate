@@ -33,6 +33,9 @@ func main() {
 	case "update":
 		err = cli.RunUpdateAccount(client)
 
+	case "delete", "delete-account":
+		err = cli.RunDeleteAccount(client)
+
 	case "arrivals":
 		err = cli.RunArrivals(client)
 
