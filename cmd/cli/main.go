@@ -42,6 +42,9 @@ func main() {
 	case "status":
 		err = cli.RunStatus(client)
 
+	case "report-incident":
+		err = cli.RunReportIncident(client)
+
 	default:
 		err = fmt.Errorf("Invalid subcommand.")
 	}
