@@ -65,7 +65,7 @@ func CreateIncidentHandler(users *db.UserStore, incidents *db.IncidentStore, sch
 			return
 		}
 		if err := decoder.Decode(&struct{}{}); err != io.EOF {
-			http.Error(w, "Invalid request payload.", http.StatusBadRequest)
+			http.Error(w, "Invalid logout JSON.", http.StatusBadRequest)
 			return
 		}
 

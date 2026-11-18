@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"io"
 	"net/http"
 	"strings"
 
@@ -30,6 +31,10 @@ func DeleteAccountHandler(users *db.UserStore, sessions *db.SessionStore) http.H
 		decoder.DisallowUnknownFields()
 		if err := decoder.Decode(&input); err != nil {
 			http.Error(w, "Invalid request payload.", http.StatusBadRequest)
+			return
+		}
+		if err := decoder.Decode(&struct{}{}); err != io.EOF {
+			http.Error(w, "Invalid logout JSON.", http.StatusBadRequest)
 			return
 		}
 
