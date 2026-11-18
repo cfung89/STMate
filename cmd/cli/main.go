@@ -30,6 +30,9 @@ func main() {
 	case "logout":
 		err = cli.RunLogout(client)
 
+	case "update":
+		err = cli.RunUpdateAccount(client)
+
 	case "arrivals":
 		err = cli.RunArrivals(client)
 
