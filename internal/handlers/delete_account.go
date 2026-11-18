@@ -37,6 +37,10 @@ func DeleteAccountHandler(users *db.UserStore, sessions *db.SessionStore) http.H
 			http.Error(w, "Invalid logout JSON.", http.StatusBadRequest)
 			return
 		}
+		if input.Choice == nil {
+			http.Error(w, "Argument not recognized. Please try again.", http.StatusBadRequest)
+			return
+		}
 
 		var message string
 		switch strings.ToLower(strings.TrimSpace(*input.Choice)) {
