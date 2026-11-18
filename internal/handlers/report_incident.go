@@ -48,11 +48,11 @@ func CreateIncidentHandler(users *db.UserStore, incidents *db.IncidentStore, sch
 	return func(w http.ResponseWriter, r *http.Request) {
 		session, ok := GetSessionFromContext(r.Context())
 		if !ok {
-			WriteJSONError(w, errUnauthorized.Error(), http.StatusUnauthorized)
+			http.Error(w, errUnauthorized.Error(), http.StatusUnauthorized)
 			return
 		}
 		if _, exists := users.GetByID(session.UserID); !exists {
-			WriteJSONError(w, errUnauthorized.Error(), http.StatusUnauthorized)
+			http.Error(w, errUnauthorized.Error(), http.StatusUnauthorized)
 			return
 		}
 
@@ -61,11 +61,11 @@ func CreateIncidentHandler(users *db.UserStore, incidents *db.IncidentStore, sch
 		decoder := json.NewDecoder(r.Body)
 		decoder.DisallowUnknownFields()
 		if err := decoder.Decode(&input); err != nil {
-			WriteJSONError(w, "Invalid request payload.", http.StatusBadRequest)
+			http.Error(w, "Invalid request payload.", http.StatusBadRequest)
 			return
 		}
 		if err := decoder.Decode(&struct{}{}); err != io.EOF {
-			WriteJSONError(w, "Invalid request payload.", http.StatusBadRequest)
+			http.Error(w, "Invalid request payload.", http.StatusBadRequest)
 			return
 		}
 
@@ -74,39 +74,37 @@ func CreateIncidentHandler(users *db.UserStore, incidents *db.IncidentStore, sch
 
 		incidentType, ok := parseIncidentType(strings.TrimSpace(input.IncidentType))
 		if !ok {
-			WriteJSONError(w, "Invalid incident type.", http.StatusBadRequest)
+			http.Error(w, "Invalid incident type.", http.StatusBadRequest)
 			return
 		}
 		if schedule == nil {
-			WriteJSONError(w, errScheduleUnavailable.Error(), http.StatusServiceUnavailable)
+			http.Error(w, errScheduleUnavailable.Error(), http.StatusServiceUnavailable)
 			return
 		}
 		canonicalStation, found := findStation(schedule, station)
 		if !found {
-			WriteJSONError(w, "Unknown station.", http.StatusBadRequest)
+			http.Error(w, "Unknown station.", http.StatusBadRequest)
 			return
 		}
 		// "Other (please specify)" needs a description; optional for other types.
 		if incidentType == model.IncidentOther && message == "" {
-			WriteJSONError(w, "A message is required for this incident type.", http.StatusBadRequest)
+			http.Error(w, "A message is required for this incident type.", http.StatusBadRequest)
 			return
 		}
 		if utf8.RuneCountInString(message) > maxIncidentMessageLen {
-			WriteJSONError(w, "Message is too long.", http.StatusBadRequest)
+			http.Error(w, "Message is too long.", http.StatusBadRequest)
 			return
 		}
 
 		// UserID comes from the session, never from the request body.
 		incident := model.NewIncident(session.UserID, canonicalStation, incidentType, message)
 		if err := incidents.Add(*incident); err != nil {
-			WriteJSONError(w, "Failed to report incident.", http.StatusInternalServerError)
+			http.Error(w, "Failed to report incident.", http.StatusInternalServerError)
 			return
 		}
 
-		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.WriteHeader(http.StatusOK)
-		json.NewEncoder(w).Encode(map[string]string{
-			"message": "The incident was successfully reported.",
-		})
+		w.Write([]byte("The incident was successfully reported."))
 	}
 }
