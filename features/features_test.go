@@ -121,8 +121,23 @@ func TestSprintB(t *testing.T) {
 		}
 	})
 
+	// Run ID034
+	id034Failed := !t.Run("ID034_Report_metro_incident", func(t *testing.T) {
+		suite := godog.TestSuite{
+			ScenarioInitializer: sprintb.InitializeReportMetroIncidentScenario,
+			Options: &godog.Options{
+				Format:   "pretty",
+				Paths:    []string{"sprintb/ID034_Report_metro_incident.feature"},
+				TestingT: t,
+			},
+		}
+		if suite.Run() != 0 {
+			t.Fail()
+		}
+	})
+
 	// Final check at the end
-	if id006Failed || id007Failed {
+	if id006Failed || id007Failed || id034Failed {
 		t.Fatal("One or more Godog test suites failed")
 	}
 }
