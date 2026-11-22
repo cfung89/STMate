@@ -84,6 +84,18 @@ func run(isTestMode bool, mockTimeStr string) error {
 		return err
 	}
 
+	// Start Route store DB
+	var routePath string
+	if isTestMode {
+		routePath = filepath.Join(DB_DIR, "routes_test.json")
+	} else {
+		routePath = filepath.Join(DB_DIR, "routes.json")
+	}
+	routeStore, err := db.NewRouteStore(routePath)
+	if err != nil {
+		return err
+	}
+
 	// Get Schedule from DB
 	schedule, err := stm.GetSchedule(filepath.Join(DB_DIR, "schedule.json"))
 	if err != nil {
@@ -116,6 +128,7 @@ func run(isTestMode bool, mockTimeStr string) error {
 		UserStore:         userStore,
 		SessionStore:      sessionStore,
 		IncidentStore:     incidentStore,
+		RouteStore:        routeStore,
 		MetroStatusReader: stm.GetMetroLineStatuses,
 		Accessibility:     accessibility,
 		Schedule:          schedule,
