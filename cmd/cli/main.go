@@ -48,6 +48,9 @@ func main() {
 	case "create-route":
 		err = cli.RunCreateRoute(client)
 
+	case "view-route":
+		err = cli.RunViewRoute(client)
+
 	case "report", "report-incident":
 		err = cli.RunReportIncident(client)
 
