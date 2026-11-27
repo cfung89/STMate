@@ -33,5 +33,6 @@ func (s *ServerData) NewServer() http.Handler {
 	mux.HandleFunc("GET /metro/status/{line}", handlers.RequireLogin(s.SessionStore, handlers.WriteJSONError, handlers.MetroStatusHandler(s.MetroStatusReader)))
 	mux.HandleFunc("POST /api/incidents", handlers.RequireLogin(s.SessionStore, http.Error, handlers.CreateIncidentHandler(s.UserStore, s.IncidentStore, s.Schedule)))
 	mux.HandleFunc("GET /routes/history", handlers.RequireLogin(s.SessionStore, handlers.WriteJSONError, handlers.PastRoutesHandler(s.RouteStore)))
+	mux.HandleFunc("POST /api/routes", handlers.RequireLogin(s.SessionStore, http.Error, handlers.CreateRouteHandler(s.UserStore, s.RouteStore, s.Schedule)))
 	return mux
 }
