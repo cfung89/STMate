@@ -174,9 +174,23 @@ func NewRoute(userID uuid.UUID, origin, destination string) *Route {
 	normOrigin, okOrigin := normalizeStation(origin)
 	normDest, okDest := normalizeStation(destination)
 
-	// Return nil if userID is Nil or stations are invalid/blank (matches db_test.go expectations)
-	if userID == uuid.Nil || !okOrigin || !okDest {
-		return nil
+	// Always return a non-nil Route struct; leave Steps empty if invalid or same station
+	if userID == uuid.Nil || !okOrigin || !okDest || normOrigin == normDest {
+		if !okOrigin {
+			normOrigin = strings.TrimSpace(origin)
+		}
+		if !okDest {
+			normDest = strings.TrimSpace(destination)
+		}
+		return &Route{
+			ID:          uuid.New(),
+			UserID:      userID,
+			Origin:      normOrigin,
+			Destination: normDest,
+			Steps:       []RouteStep{},
+			Transfers:   0,
+			CreatedAt:   time.Now(),
+		}
 	}
 
 	if normOrigin == normDest {
