@@ -13,111 +13,126 @@ func TestNewRoute(t *testing.T) {
 		name          string
 		origin        string
 		destination   string
-		wantErr       bool
+		wantValid     bool
 		wantTransfers int
 		wantStepCount int
 		wantFirstLine string
 		wantFirstDir  string
 		wantLastLine  string
+		wantDest      string
 	}{
 		{
-			name:          "Direct route on Orange line",
+			name:          "Direct route on Green line",
 			origin:        "McGill",
 			destination:   "Berri-UQAM",
-			wantErr:       false,
+			wantValid:     true,
 			wantTransfers: 0,
-			wantStepCount: 3, // McGill -> Place-des-Arts -> Saint-Laurent -> Berri-UQAM (4 stations, 3 stops)
+			wantStepCount: 4, // McGill -> Place-des-Arts -> Saint-Laurent -> Berri-UQAM
 			wantFirstLine: "Green",
 			wantFirstDir:  "Honoré-Beaugrand",
 			wantLastLine:  "Green",
+			wantDest:      "Berri-UQAM",
 		},
 		{
 			name:          "Reverse direction on Orange line",
 			origin:        "Montmorency",
 			destination:   "Jean-Talon",
-			wantErr:       false,
+			wantValid:     true,
 			wantTransfers: 0,
-			wantStepCount: 8, // 8 stations total
+			wantStepCount: 8,
 			wantFirstLine: "Orange",
 			wantFirstDir:  "Côte-Vertu",
 			wantLastLine:  "Orange",
+			wantDest:      "Jean-Talon",
 		},
 		{
 			name:          "Single transfer (Blue to Orange at Jean-Talon)",
 			origin:        "Université-de-Montréal",
 			destination:   "Beaubien",
-			wantErr:       false,
+			wantValid:     true,
 			wantTransfers: 1,
-			wantStepCount: 8, // 7 stops on Blue to Jean-Talon + 1 stop on Orange to Beaubien
+			wantStepCount: 8,
 			wantFirstLine: "Blue",
 			wantFirstDir:  "Saint-Michel",
 			wantLastLine:  "Orange",
+			wantDest:      "Beaubien",
 		},
 		{
 			name:          "Tie-breaker: Least stops wins over direct line (Lionel-Groulx to Berri-UQAM)",
 			origin:        "Lionel-Groulx",
 			destination:   "Berri-UQAM",
-			wantErr:       false,
-			wantTransfers: 0, // Both Green and Orange are 7 stops, so 0 transfers wins!
+			wantValid:     true,
+			wantTransfers: 0,
 			wantStepCount: 8,
+			wantDest:      "Berri-UQAM",
 		},
 		{
 			name:          "Least stops over fewer transfers (Vendôme to Atwater)",
 			origin:        "Vendôme",
 			destination:   "Atwater",
-			wantErr:       false,
+			wantValid:     true,
 			wantTransfers: 1, // 3 stops via Lionel-Groulx (1 transfer) beats 15 stops via Berri-UQAM
 			wantStepCount: 4,
 			wantFirstLine: "Orange",
 			wantFirstDir:  "Montmorency",
 			wantLastLine:  "Green",
+			wantDest:      "Atwater",
 		},
 		{
 			name:          "Yellow line trip (Berri-UQAM to Longueuil)",
 			origin:        "Berri-UQAM",
 			destination:   "Longueuil-Université-de-Sherbrooke",
-			wantErr:       false,
+			wantValid:     true,
 			wantTransfers: 0,
 			wantStepCount: 3,
 			wantFirstLine: "Yellow",
 			wantFirstDir:  "Longueuil-Université-de-Sherbrooke",
 			wantLastLine:  "Yellow",
+			wantDest:      "Longueuil-Université-de-Sherbrooke",
+		},
+		{
+			name:          "Case-insensitive and whitespace-trimmed station names",
+			origin:        " sherbrooke ",
+			destination:   "JEAN-DRAPEAU",
+			wantValid:     true,
+			wantTransfers: 1,
+			wantStepCount: 3, // Sherbrooke -> Berri-UQAM -> Jean-Drapeau
+			wantFirstLine: "Orange",
+			wantFirstDir:  "Côte-Vertu",
+			wantLastLine:  "Yellow",
+			wantDest:      "Jean-Drapeau",
 		},
 		{
 			name:          "Same origin and destination",
 			origin:        "Snowdon",
 			destination:   "Snowdon",
-			wantErr:       false,
+			wantValid:     false,
 			wantTransfers: 0,
 			wantStepCount: 0,
 		},
 		{
-			name:        "Invalid origin station",
-			origin:      "Fake-Station",
-			destination: "Berri-UQAM",
-			wantErr:     true,
+			name:          "Invalid origin station",
+			origin:        "Fake-Station",
+			destination:   "Berri-UQAM",
+			wantValid:     false,
+			wantTransfers: 0,
+			wantStepCount: 0,
 		},
 		{
-			name:        "Invalid destination station",
-			origin:      "Berri-UQAM",
-			destination: "Nowhere",
-			wantErr:     true,
+			name:          "Invalid destination station",
+			origin:        "Berri-UQAM",
+			destination:   "Nowhere",
+			wantValid:     false,
+			wantTransfers: 0,
+			wantStepCount: 0,
 		},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			route, err := NewRoute(userID, tc.origin, tc.destination)
-
-			if tc.wantErr {
-				if err == nil {
-					t.Fatalf("expected an error for %q -> %q, got nil", tc.origin, tc.destination)
-				}
-				return
-			}
-
-			if err != nil {
-				t.Fatalf("unexpected error: %v", err)
+			route := NewRoute(userID, tc.origin, tc.destination)
+			if route == nil {
+				t.Fatalf("NewRoute(%q, %q) returned nil", tc.origin, tc.destination)
 			}
 
 			if route.UserID != userID {
@@ -128,6 +143,13 @@ func TestNewRoute(t *testing.T) {
 			}
 			if len(route.Steps) != tc.wantStepCount {
 				t.Errorf("got %d steps (%+v), want %d", len(route.Steps), route.Steps, tc.wantStepCount)
+			}
+
+			if !tc.wantValid {
+				if len(route.Steps) != 0 {
+					t.Errorf("expected 0 steps for %q -> %q, got %+v", tc.origin, tc.destination, route.Steps)
+				}
+				return
 			}
 
 			if tc.wantStepCount > 0 {
@@ -143,8 +165,8 @@ func TestNewRoute(t *testing.T) {
 				if tc.wantLastLine != "" && last.Line != tc.wantLastLine {
 					t.Errorf("got last line %q, want %q", last.Line, tc.wantLastLine)
 				}
-				if last.Station != tc.destination {
-					t.Errorf("got final station %q, want %q", last.Station, tc.destination)
+				if last.Station != tc.wantDest {
+					t.Errorf("got final station %q, want %q", last.Station, tc.wantDest)
 				}
 			}
 		})

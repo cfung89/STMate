@@ -2,7 +2,7 @@ package model
 
 import (
 	"container/heap"
-	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -154,38 +154,58 @@ func buildGraph() map[state][]edge {
 	return adj
 }
 
-func NewRoute(userID uuid.UUID, origin, destination string) (*Route, error) {
-	if origin == destination {
+// normalizeStation matches station names case-insensitively and ignores leading/trailing spaces
+func normalizeStation(input string) (string, bool) {
+	cleaned := strings.TrimSpace(input)
+	if cleaned == "" {
+		return "", false
+	}
+	for _, stations := range metroLines {
+		for _, st := range stations {
+			if strings.EqualFold(st, cleaned) {
+				return st, true
+			}
+		}
+	}
+	return "", false
+}
+
+func NewRoute(userID uuid.UUID, origin, destination string) *Route {
+	normOrigin, okOrigin := normalizeStation(origin)
+	normDest, okDest := normalizeStation(destination)
+
+	// Return nil if userID is Nil or stations are invalid/blank (matches db_test.go expectations)
+	if userID == uuid.Nil || !okOrigin || !okDest {
+		return nil
+	}
+
+	if normOrigin == normDest {
 		return &Route{
-			ID: uuid.New(), UserID: userID,
-			Origin: origin, Destination: destination,
-			Steps: []RouteStep{}, Transfers: 0, CreatedAt: time.Now(),
-		}, nil
+			ID:          uuid.New(),
+			UserID:      userID,
+			Origin:      normOrigin,
+			Destination: normDest,
+			Steps:       []RouteStep{},
+			Transfers:   0,
+			CreatedAt:   time.Now(),
+		}
 	}
 
 	graph := buildGraph()
 	pq := &priorityQueue{}
 	heap.Init(pq)
 
-	// Initialize search from all lines serving the origin station
-	foundOrigin := false
 	for line, stations := range metroLines {
 		for _, st := range stations {
-			if st == origin {
-				foundOrigin = true
-				startState := state{station: origin, line: line}
+			if st == normOrigin {
 				heap.Push(pq, &item{
-					state:     startState,
+					state:     state{station: normOrigin, line: line},
 					stops:     0,
 					transfers: 0,
 					path:      []RouteStep{},
 				})
 			}
 		}
-	}
-
-	if !foundOrigin {
-		return nil, fmt.Errorf("origin station %q not found", origin)
 	}
 
 	type cost struct{ stops, transfers int }
@@ -201,16 +221,16 @@ func NewRoute(userID uuid.UUID, origin, destination string) (*Route, error) {
 		}
 		bestCost[curr.state] = cost{curr.stops, curr.transfers}
 
-		if curr.state.station == destination {
+		if curr.state.station == normDest {
 			return &Route{
 				ID:          uuid.New(),
 				UserID:      userID,
-				Origin:      origin,
-				Destination: destination,
+				Origin:      normOrigin,
+				Destination: normDest,
 				Steps:       curr.path,
 				Transfers:   curr.transfers,
 				CreatedAt:   time.Now(),
-			}, nil
+			}
 		}
 
 		for _, e := range graph[curr.state] {
@@ -226,9 +246,7 @@ func NewRoute(userID uuid.UUID, origin, destination string) (*Route, error) {
 			newPath := make([]RouteStep, len(curr.path))
 			copy(newPath, curr.path)
 
-			// Only record a step when actually traveling to a new station
 			if e.stops > 0 {
-				// Backfill direction on the starting origin step if this is the first move
 				if len(newPath) == 0 {
 					newPath = append(newPath, RouteStep{
 						Station:   curr.state.station,
@@ -242,7 +260,6 @@ func NewRoute(userID uuid.UUID, origin, destination string) (*Route, error) {
 					Direction: e.direction,
 				})
 			} else if len(newPath) > 0 {
-				// Update the transfer station's line to show which line the user switches onto
 				newPath[len(newPath)-1].Line = e.to.line
 			}
 
@@ -255,5 +272,5 @@ func NewRoute(userID uuid.UUID, origin, destination string) (*Route, error) {
 		}
 	}
 
-	return nil, fmt.Errorf("no route found from %q to %q", origin, destination)
+	return nil
 }
