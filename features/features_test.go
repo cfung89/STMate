@@ -121,6 +121,21 @@ func TestSprintB(t *testing.T) {
 		}
 	})
 
+	// Run ID023
+	id023Failed := !t.Run("ID023_Add_favorite_metro_route", func(t *testing.T) {
+		suite := godog.TestSuite{
+			ScenarioInitializer: sprintb.InitializeAddFavoriteMetroRouteScenario,
+			Options: &godog.Options{
+				Format:   "pretty",
+				Paths:    []string{"sprintb/ID023_Add_favorite_metro_route.feature"},
+				TestingT: t,
+			},
+		}
+		if suite.Run() != 0 {
+			t.Fail()
+		}
+	})
+
 	// Run ID029
 	id029Failed := !t.Run("ID029_Plan_transit_route", func(t *testing.T) {
 		suite := godog.TestSuite{
@@ -152,7 +167,7 @@ func TestSprintB(t *testing.T) {
 	})
 
 	// Final check at the end
-	if id006Failed || id007Failed || id029Failed || id034Failed {
+	if id006Failed || id007Failed || id023Failed || id029Failed || id034Failed {
 		t.Fatal("One or more Godog test suites failed")
 	}
 }
