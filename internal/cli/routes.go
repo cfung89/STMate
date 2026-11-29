@@ -20,7 +20,7 @@ func RunPastRoutes(client *Client) error {
 		return fmt.Errorf("Unexpected arguments: %s", routesCmd.Arg(0))
 	}
 
-	response, err := request[handlers.PastRoutesResponse](client, http.MethodGet, "routes/history", nil, true)
+	response, err := request[handlers.RoutesResponse](client, http.MethodGet, "routes/history", nil, true)
 	if err != nil {
 		return err
 	}
