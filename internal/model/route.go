@@ -167,7 +167,7 @@ func normalizeStation(input string) (string, bool) {
 			}
 		}
 	}
-	return "", false
+	return cleaned, false
 }
 
 func NewRoute(userID uuid.UUID, origin, destination string) *Route {
@@ -176,24 +176,6 @@ func NewRoute(userID uuid.UUID, origin, destination string) *Route {
 
 	// Always return a non-nil Route struct; leave Steps empty if invalid or same station
 	if userID == uuid.Nil || !okOrigin || !okDest || normOrigin == normDest {
-		if !okOrigin {
-			normOrigin = strings.TrimSpace(origin)
-		}
-		if !okDest {
-			normDest = strings.TrimSpace(destination)
-		}
-		return &Route{
-			ID:          uuid.New(),
-			UserID:      userID,
-			Origin:      normOrigin,
-			Destination: normDest,
-			Steps:       []RouteStep{},
-			Transfers:   0,
-			CreatedAt:   time.Now(),
-		}
-	}
-
-	if normOrigin == normDest {
 		return &Route{
 			ID:          uuid.New(),
 			UserID:      userID,
