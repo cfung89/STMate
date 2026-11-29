@@ -34,5 +34,6 @@ func (s *ServerData) NewServer() http.Handler {
 	mux.HandleFunc("POST /api/incidents", handlers.RequireLogin(s.SessionStore, http.Error, handlers.CreateIncidentHandler(s.UserStore, s.IncidentStore, s.Schedule)))
 	mux.HandleFunc("POST /api/routes", handlers.RequireLogin(s.SessionStore, http.Error, handlers.CreateRouteHandler(s.UserStore, s.RouteStore, s.Schedule)))
 	mux.HandleFunc("POST /api/routes/favorites", handlers.RequireLogin(s.SessionStore, http.Error, handlers.AddFavoriteRouteHandler(s.UserStore, s.RouteStore, s.Schedule)))
+	mux.HandleFunc("DELETE /api/routes/favorites", handlers.RequireLogin(s.SessionStore, http.Error, handlers.RemoveFavoriteRouteHandler(s.UserStore, s.RouteStore)))
 	return mux
 }
