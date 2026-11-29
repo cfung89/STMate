@@ -48,6 +48,9 @@ func main() {
 	case "add-favorite-route":
 		err = cli.RunAddFavoriteRoute(client)
 
+	case "remove-favorite-route":
+		err = cli.RunRemoveFavoriteRoute(client)
+
 	case "create-route":
 		err = cli.RunCreateRoute(client)
 
