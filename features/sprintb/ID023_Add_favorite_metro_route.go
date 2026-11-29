@@ -20,19 +20,9 @@ import (
 	"github.com/google/uuid"
 )
 
-// ---------------------------------------------------------------------------
-// One assumption remains: RouteStore.GetByID (see addFavListFavorites).
-// ---------------------------------------------------------------------------
-
-// Route registered in internal/server/server.go:
-//
-//	POST /api/routes/favorites (behind RequireLogin)
 const addFavPath = "/api/routes/favorites"
 
-// Schedule fixture. stm.Schedule's inner types are unexported, so (like the
-// ID002 steps) it is built as JSON and unmarshalled. Every station used in the
-// feature gets one placeholder trip on a service that never runs: the stations
-// exist for lookup, but no arrivals are produced.
+// Schedule fixture
 var addFavStations = []string{
 	"Radisson", "Jean-Talon", "Beaubien", "Bonaventure", "McGill",
 	"Outremont", "Monk", "Frontenac", "Pie-IX",
@@ -80,16 +70,6 @@ func addFavNewSchedule() (*stm.Schedule, error) {
 }
 
 // addFavListFavorites returns the user's favorites in stored order.
-//
-// Favorites are kept as a list of route IDs (user.Favourites), and route IDs
-// are generated (not 1, 2, 3), so the feature file's route_id is interpreted
-// as the 1-based position in that list.
-//
-// ASSUMPTION: db.RouteStore has a lookup by ID shaped like
-//
-//	func (s *RouteStore) GetByID(id <route ID type>) (model.Route, bool)
-//
-// If it is named differently, change only the routes.GetByID line below.
 func addFavListFavorites(users *db.UserStore, routes *db.RouteStore, userID uuid.UUID) ([]addFavRouteRow, error) {
 	user, ok := users.GetByID(userID)
 	if !ok {
@@ -128,8 +108,8 @@ type addFavRouteCtx struct {
 	routeStore   *db.RouteStore
 
 	userIDs map[string]uuid.UUID // name -> user ID
-	token   string               // bearer token of the logged-in user ("" = not logged in)
-	current string               // name of the logged-in user
+	token   string               // bearer token
+	current string               // name of the logged in user
 
 	snapshot []addFavRouteRow
 
