@@ -54,6 +54,9 @@ func main() {
 	case "report", "report-incident":
 		err = cli.RunReportIncident(client)
 
+	case "routes":
+		err = cli.RunPastRoutes(client)
+
 	default:
 		err = fmt.Errorf("Invalid subcommand.")
 	}
