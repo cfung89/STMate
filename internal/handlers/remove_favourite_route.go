@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/cfung89/stmate/internal/db"
+	"github.com/cfung89/stmate/internal/stm"
 )
 
 type RemoveFavoriteRouteRequest struct {
@@ -19,7 +20,7 @@ type RemoveFavoriteRouteRequest struct {
 // RemoveFavoriteRouteHandler removes a route from the logged-in user's
 // favorites. It is registered behind RequireLogin, and re-checks the session
 // and user itself, like AddFavoriteRouteHandler does.
-func RemoveFavoriteRouteHandler(users *db.UserStore, routes *db.RouteStore) http.HandlerFunc {
+func RemoveFavoriteRouteHandler(users *db.UserStore, routes *db.RouteStore, schedule *stm.Schedule) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		session, ok := GetSessionFromContext(r.Context())
 		if !ok {
@@ -49,8 +50,22 @@ func RemoveFavoriteRouteHandler(users *db.UserStore, routes *db.RouteStore) http
 			http.Error(w, "Both an origin and a destination are required.", http.StatusBadRequest)
 			return
 		}
+		if schedule == nil {
+			http.Error(w, "Unknown metro route.", http.StatusBadRequest)
+			return
+		}
+		canonicalOrigin, found := findStation(schedule, origin)
+		if !found {
+			http.Error(w, "Unknown metro route.", http.StatusBadRequest)
+			return
+		}
+		canonicalDestination, found := findStation(schedule, destination)
+		if !found {
+			http.Error(w, "Unknown metro route.", http.StatusBadRequest)
+			return
+		}
 
-		removed, err := users.RemoveFavoriteRoute(routes, session.UserID, origin, destination)
+		removed, err := users.RemoveFavoriteRoute(routes, session.UserID, canonicalOrigin, canonicalDestination)
 		if err != nil {
 			switch {
 			case errors.Is(err, db.ErrFavoriteNotFound):
